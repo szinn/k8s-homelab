@@ -14,7 +14,7 @@ spec:
         mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
         operation: copy
       ref:
-        tag: 0.5.14
+        tag: 0.5.15
       url: oci://ghcr.io/home-operations/charts/tuppr
   values:
     replicaCount: 2
