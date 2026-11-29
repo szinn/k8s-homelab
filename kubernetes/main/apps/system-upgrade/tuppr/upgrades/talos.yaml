@@ -23,3 +23,12 @@ spec:
       kind: CephCluster
       expr: |-
         status.ceph.health in ['HEALTH_OK']
+  # Prometheus doesn't add an alertgroup label, so tuppr's own alerts are excluded by name
+  silences:
+    - matchers:
+        - name: alertname
+          value: Watchdog
+          matchType: "!="
+        - name: alertname
+          value: (Talos|Kubernetes)Upgrade.*|Tuppr.*|UpgradeJobRunningTooLong
+          matchType: "!~"

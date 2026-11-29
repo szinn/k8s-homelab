@@ -25,3 +25,7 @@ spec:
         enabled: true
       dashboards:
         enabled: true
+    silences:
+      enabled: true
+      alertmanager:
+        address: http://alertmanager-operated.observability.svc.cluster.local:9093
