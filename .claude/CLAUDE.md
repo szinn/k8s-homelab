@@ -30,7 +30,7 @@ A new app has to be added to its namespace's `kustomization.yaml` `resources:`, 
 - **Routing**: use app-template's `route:` (Gateway API), not Ingress. Gateways are `envoy-internal` and `envoy-external` in namespace `network`.
 - **Hostnames**: real domains are hardcoded. There is no `${SECRET_DOMAIN}` substitution.
 - **Secrets**: an `ExternalSecret` reads from the ClusterSecretStore `onepassword-connect` (1Password). SOPS files end in `.sops.yaml` and are encrypted before commit.
-- **Storage classes**: `ceph-block`, `ceph-filesystem`, `miroir-slow`, `openebs-hostpath`, plus per-app NFS classes.
+- **Storage classes**: `ceph-block`, `ceph-filesystem`, `miroir-slow`, `miroir-slow-local`, plus per-app NFS classes.
 - **Image tags**: write plain version tags and don't add `@sha256:` digests yourself. Renovate pins digests on many images; leave existing ones in place.
 - **Jinja2**: only the `talos/` and `bootstrap/` `.j2` files are templates (minijinja, standard `{{ }}`, variables from the environment). Everything under `apps/` is plain YAML.
 
