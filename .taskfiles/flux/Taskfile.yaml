@@ -47,8 +47,11 @@ tasks:
   sync:
     desc: Sync flux-cluster with the Git Repository
     cmds:
-      - flux --context {{.cluster}} reconcile source git flux-system
-      - flux --context {{.cluster}} reconcile kustomization cluster-apps
+      - flux --context {{.cluster}} reconcile kustomization flux-system --with-source
+      - |
+        if kubectl --context {{.cluster}} -n flux-system get kustomization cluster-apps >/dev/null 2>&1; then
+          flux --context {{.cluster}} reconcile kustomization cluster-apps
+        fi
     silent: false
     requires:
       vars:

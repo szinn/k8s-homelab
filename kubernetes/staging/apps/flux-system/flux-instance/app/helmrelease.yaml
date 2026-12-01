@@ -30,7 +30,7 @@ spec:
       sync:
         url: https://github.com/szinn/k8s-homelab.git
         ref: refs/heads/main
-        path: kubernetes/staging/cluster/config
+        path: kubernetes/staging/apps
       kustomize:
         patches:
           - # Add Kustomization defaults for all child Kustomizations
