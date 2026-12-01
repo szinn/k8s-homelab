@@ -44,6 +44,7 @@ spec:
                       metadata:
                         name: _
                       spec:
+                        deletionPolicy: WaitForTermination
                         patches:
                           - patch: |-
                               apiVersion: helm.toolkit.fluxcd.io/v2
@@ -53,6 +54,8 @@ spec:
                               spec:
                                 install:
                                   crds: CreateReplace
+                                  strategy:
+                                    name: RetryOnFailure
                                 rollback:
                                   cleanupOnFail: true
                                 upgrade:
@@ -61,6 +64,7 @@ spec:
                                   strategy:
                                     name: RemediateOnFailure
                                   remediation:
+                                    remediateLastFailure: true
                                     retries: 2
                             target:
                               group: helm.toolkit.fluxcd.io
