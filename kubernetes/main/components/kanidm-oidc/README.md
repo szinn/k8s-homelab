@@ -58,3 +58,25 @@ spec:
   add `oidc.denyRedirect` matchers for their headers.
 - Logout clears Envoy's cookies at `/oauth2/logout`; the Kanidm session itself
   stays active.
+
+## Session lifetime
+
+How long a login lasts is capped by the shortest of these:
+
+- **Kanidm `authsession_expiry`**: OAuth2 refresh tokens are bound to the
+  Kanidm session. When several account policies apply to an account, the
+  strictest one wins. `idm_all_accounts` (default 1 day) and `idm_all_persons`
+  are both set to 30 days:
+
+  ```bash
+  kanidm group account-policy auth-expiry idm_all_accounts 2592000
+  kanidm group account-policy auth-expiry idm_all_persons 2592000
+  kanidm group get idm_all_accounts | grep expiry   # check
+  ```
+
+- **Envoy refresh cookie**: Kanidm refresh tokens are opaque, so Envoy can't
+  read their expiry and uses `oidc.defaultRefreshTokenTTL`, which defaults to
+  7 days. Set it in `securitypolicy.yaml` (e.g. `720h`) to match Kanidm.
+
+`privilege_expiry` (10 minutes) only limits the CLI's elevated
+read-write window. It doesn't affect app logins.
