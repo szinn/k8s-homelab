@@ -78,7 +78,7 @@ spec:
             port: *port
     serviceMonitor:
       cloudflared:
-        serviceName: cloudflare-tunnel
+        serviceName: cloudflared
         endpoints:
           - port: http
     persistence:
