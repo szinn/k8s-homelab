@@ -14,7 +14,7 @@ spec:
   interval: 30m
   prune: true
   wait: false
-  deletionPolicy: WaitForTermination
+  deletionPolicy: Orphan
   patches:
     - # Add Kustomization defaults for all child Kustomizations
       patch: |-
