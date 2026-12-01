@@ -15,11 +15,12 @@ Two independent clusters that share no code. Confirm which one a task targets be
 apps/<namespace>/kustomization.yaml   # lists namespace.yaml + each <app>/install.yaml; pulls in components
 apps/<namespace>/<app>/install.yaml   # Flux Kustomization(s) -> app/ (and db/ when the app has a CNPG database)
 apps/<namespace>/<app>/app/           # HelmRelease, ExternalSecret, PVCs, etc.
-cluster/config/cluster.yaml           # root `cluster-apps` Kustomization; patches HelmRelease defaults onto every child
 components/                           # Kustomize components (app-template OCIRepository, alerts, kopiur, ...)
 talos/                                # Talos machine config (*.j2) + mod.just
 bootstrap/                            # helmfile.d + resources.yaml.j2
 ```
+
+The flux-instance `sync.path` is `kubernetes/<cluster>/apps`; the `flux-system` Kustomization renders it directly (no `apps/kustomization.yaml`, so Flux auto-generates one). Defaults for every child Kustomization and HelmRelease live in the flux-instance HelmRelease `kustomize.patches`, and they replace any `spec.patches` an `install.yaml` sets.
 
 A new app has to be added to its namespace's `kustomization.yaml` `resources:`, or Flux won't deploy it.
 
