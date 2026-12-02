@@ -106,9 +106,7 @@ spec:
             namespace: network
     persistence:
       storage:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/backup
+        existingClaim: mailkeep-storage
         globalMounts:
           - path: /storage
             subPath: MailKeep

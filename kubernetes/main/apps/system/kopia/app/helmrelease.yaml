@@ -94,9 +94,7 @@ spec:
           - path: /config/repository.config
             subPath: repository.config
       repository:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/k8s/main/kopiur
+        existingClaim: kopia-repository
         globalMounts:
           - path: /repository
       tmpfs:

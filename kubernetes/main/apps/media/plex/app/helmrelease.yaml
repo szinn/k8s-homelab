@@ -115,17 +115,14 @@ spec:
             namespace: network
     persistence:
       media:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/media/
+        existingClaim: media-media
         globalMounts:
           - path: /data
       backup:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/k8s/main/backup/media/plex
+        existingClaim: media-backups
         globalMounts:
           - path: /backup
+            subPath: plex
       transcode:
         type: emptyDir
         globalMounts:

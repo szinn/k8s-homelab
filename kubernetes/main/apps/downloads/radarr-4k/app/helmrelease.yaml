@@ -118,22 +118,18 @@ spec:
         globalMounts:
           - path: /config/logs
       media:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/media
+        existingClaim: downloads-media
         globalMounts:
           - path: /media
       downloads:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/media/Downloads
+        existingClaim: downloads-media
         globalMounts:
           - path: /downloads
+            subPath: Downloads
       backup:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/k8s/main/backup/media/radarr-4k
+        existingClaim: downloads-backups
         globalMounts:
           - path: /config/Backups
+            subPath: radarr-4k
       tmp:
         type: emptyDir

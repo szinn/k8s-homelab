@@ -92,9 +92,7 @@ spec:
 
     persistence:
       library:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/media
+        existingClaim: media-media
         advancedMounts:
           bookboss:
             bookboss:

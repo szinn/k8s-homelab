@@ -124,11 +124,10 @@ spec:
                   - NET_RAW
     persistence:
       nfs-nas-media:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/media/BookLibrary/Bookdrop
+        existingClaim: downloads-media
         globalMounts:
           - path: /bookdrop
+            subPath: BookLibrary/Bookdrop
 
       wireguard-config:
         enabled: true

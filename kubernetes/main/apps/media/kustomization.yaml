@@ -10,6 +10,7 @@ resources:
   # Pre Flux-Kustomizations
   - namespace.yaml
   # Flux-Kustomizations
+  - pvc
   - bookboss/install.yaml
   - immich/install.yaml
   - plex/install.yaml

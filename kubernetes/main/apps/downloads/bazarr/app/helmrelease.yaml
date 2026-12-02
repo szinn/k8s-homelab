@@ -120,9 +120,7 @@ spec:
         globalMounts:
           - path: /config/log
       media:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/media
+        existingClaim: downloads-media
         globalMounts:
           - path: /media
       scripts:
@@ -134,10 +132,9 @@ spec:
             subPath: subcleaner.sh
             readOnly: true
       backup:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/k8s/main/backup/media/bazarr
+        existingClaim: downloads-backups
         globalMounts:
           - path: /config/Backups
+            subPath: bazarr
       tmp:
         type: emptyDir

@@ -97,11 +97,10 @@ spec:
             namespace: network
     persistence:
       backup:
-        type: nfs
-        server: ragnar.zinn.tech
-        path: /mnt/atlas/k8s/main/backup/media/prowlarr
+        existingClaim: downloads-backups
         globalMounts:
           - path: /config/Backups
+            subPath: prowlarr
       logs:
         type: emptyDir
         globalMounts:
