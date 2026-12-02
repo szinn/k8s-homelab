@@ -17,6 +17,10 @@ spec:
       url: oci://ghcr.io/home-operations/charts/miroir
   interval: 1h
   values:
+    # Convert a remote consumer's diskless leg into a local replica once it
+    # settles; on 3 storage nodes this grows volumes to 3 copies, which also
+    # leaves auto-evict nowhere to re-place a dead node's leg.
+    autoDiskfulAfter: 30m
     autoEvictAfter: 1h
     drbd:
       alExtents: 6007
