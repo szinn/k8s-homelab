@@ -7,7 +7,7 @@ vars:
   # Not SCRIPTS_DIR: included vars are global and would shadow the root one
   MACHINE_SCRIPTS_DIR: "{{.MACHINE_ROOT_DIR}}/scripts"
   # renovate: datasource=github-releases depName=AdguardTeam/AdGuardHome
-  ADGUARD_VERSION: v1.0.0
+  ADGUARD_VERSION: v1.0.1
 
 tasks:
   # fetch-certificate:
