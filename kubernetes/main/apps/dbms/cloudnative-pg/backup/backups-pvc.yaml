@@ -15,6 +15,7 @@ spec:
     path: "/mnt/atlas/k8s/main/backup/dbms"
   mountOptions:
     - nfsvers=4.2
+    - sec=sys
     - nconnect=8
     - hard
     - noatime
