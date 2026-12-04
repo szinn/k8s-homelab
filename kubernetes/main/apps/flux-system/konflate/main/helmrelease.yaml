@@ -25,6 +25,7 @@ spec:
       prComments: true
       publicUrl: https://{{ .Release.Name }}.zinn.ca
       mcp: true
+      maxDiffConcurrency: 2
     secret:
       existingSecret: konflate-webhook-token-secret
     httpRoute:
@@ -39,6 +40,12 @@ spec:
           namespace: network
       hostnames:
         - "{{ .Release.Name }}.zinn.ca"
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        memory: 2Gi
     monitoring:
       serviceMonitor:
         enabled: true
