@@ -1,7 +1,8 @@
 [env]
 _.path = ["{{config_root}}/bin"]
-_.file = { path = "{{config_root}}/.mise/env.sops.json", redact = true }
+_.file = "{{config_root}}/.mise/env.sops.json"
 
+REPO_ROOT = "{{config_root}}"
 DBBACKUP = "{{env.HOME}}/Ragnar/k8s/main/backup/dbms"
 MINIJINJA_CONFIG_FILE = "{{config_root}}/.minijinja.toml"
 

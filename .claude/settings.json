@@ -21,7 +21,6 @@
     "allow": [
       "Bash(cat /Users/scotte/.claude/plugins/marketplaces/superpowers-extended-cc-marketplace/*.json)",
       "Bash(curl:*)",
-      "Bash(direnv allow:*)",
       "Bash(find:*)",
       "Bash(gh api:*)",
       "Bash(grep:*)",

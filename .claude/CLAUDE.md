@@ -29,7 +29,8 @@ A new app has to be added to its namespace's `kustomization.yaml` `resources:`, 
 - **Charts**: apps use bjw-s `app-template` through `chartRef: {kind: OCIRepository, name: app-template}`. Vendor charts are the exception.
 - **Routing**: use app-template's `route:` (Gateway API), not Ingress. Gateways are `envoy-internal` and `envoy-external` in namespace `network`.
 - **Hostnames**: real domains are hardcoded. There is no `${SECRET_DOMAIN}` substitution.
-- **Secrets**: an `ExternalSecret` reads from the ClusterSecretStore `onepassword-connect` (1Password). SOPS files end in `.sops.yaml` and are encrypted before commit.
+- **Secrets**: an `ExternalSecret` reads from the ClusterSecretStore `onepassword-connect` (1Password). No cluster manifests are SOPS-encrypted.
+- **Local environment**: mise (`.mise/config.toml`) sets env vars, `PATH` (`bin/`) and tools; there is no direnv. Local secrets live in `.mise/env.sops.json`, a SOPS-encrypted JSON file (the only `.sops.yaml` creation rule) that mise decrypts on load. Edit it with `sops .mise/env.sops.json`. Never print `mise env` output: it shows decrypted secrets.
 - **Storage classes**: `ceph-block`, `ceph-filesystem`, `miroir-slow`, `miroir-slow-local`, plus per-app NFS classes.
 - **Image tags**: write plain version tags and don't add `@sha256:` digests yourself. Renovate pins digests on many images; leave existing ones in place.
 - **Jinja2**: only the `talos/` and `bootstrap/` `.j2` files are templates (minijinja, standard `{{ }}`, variables from the environment). Everything under `apps/` is plain YAML.
