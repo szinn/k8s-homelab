@@ -3,6 +3,22 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: konflate-secrets
+spec:
+  targetNamespace: flux-system
+  path: ./kubernetes/main/apps/flux-system/konflate/secrets
+  sourceRef:
+    kind: ExternalArtifact
+    name: konflate
+    namespace: flux-system
+  prune: true
+  wait: true
+  interval: 1h
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: konflate-main
 spec:
   targetNamespace: flux-system
@@ -11,6 +27,8 @@ spec:
     kind: ExternalArtifact
     name: konflate
     namespace: flux-system
+  dependsOn:
+    - name: konflate-secrets
   prune: true
   wait: true
   interval: 1h
@@ -28,7 +46,7 @@ spec:
     name: konflate
     namespace: flux-system
   dependsOn:
-    - name: konflate-main
+    - name: konflate-secrets
   prune: true
-  wait: false
+  wait: true
   interval: 1h
