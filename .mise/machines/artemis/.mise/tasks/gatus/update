@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Update gatus to the image in docker-compose.yaml (no-op if unchanged)"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+echo "${MACHINE_HOST}: updating gatus"
+scp -q "$MACHINE_FILES/gatus/docker-compose.yaml" "$target:/opt/gatus/docker-compose.yaml"
+# `up -d` only recreates the container when the image or compose file changed.
+ssh "$target" "set -e; cd /opt/gatus; docker-compose pull --quiet; docker-compose up -d --remove-orphans"

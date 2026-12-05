@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Update AdGuardHome to ADGUARD_VERSION. Does nothing if that version is already installed.
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${ADGUARD_VERSION:?}" "${ADGUARD_ARCH:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+url="https://github.com/AdguardTeam/AdGuardHome/releases/download/${ADGUARD_VERSION}/AdGuardHome_linux_${ADGUARD_ARCH}.tar.gz"
+
+# Prints e.g. "AdGuard Home, version v0.107.57"
+installed="$(ssh "$target" /opt/AdGuardHome/AdGuardHome --version)"
+if [[ "$installed" == *"version ${ADGUARD_VERSION}" ]]; then
+  echo "${MACHINE_HOST}: AdGuardHome already at ${ADGUARD_VERSION}"
+  exit 0
+fi
+
+echo "${MACHINE_HOST}: updating AdGuardHome (${installed}) to ${ADGUARD_VERSION}"
+# shellcheck disable=SC2029 # $url is meant to expand locally
+ssh "$target" "set -e
+  cd /opt
+  wget -q '$url' -O AdGuardHome.tar.gz
+  systemctl stop AdGuardHome
+  tar xf AdGuardHome.tar.gz
+  rm AdGuardHome.tar.gz
+  systemctl start AdGuardHome
+  /opt/AdGuardHome/AdGuardHome --version"

@@ -1,0 +1,34 @@
+# apollo: AdGuardHome (secondary DNS)
+
+[env]
+MACHINE_HOST = "apollo.zinn.tech"
+MACHINE_USER = "root"
+ADGUARD_IP = "10.0.0.10"
+ADGUARD_ARCH = "arm64"
+
+[task_config]
+includes = ["../tasks/adguard.toml"]
+
+[tasks.install]
+description = "Install every service on apollo"
+run = [{ task = "adguard:install" }]
+
+[tasks.update]
+description = "Update every service on apollo"
+run = [{ task = "adguard:update" }]
+
+[tasks.config]
+description = "Push every service's config to apollo"
+run = [{ task = "adguard:config" }]
+
+[tasks.restart]
+description = "Restart every service on apollo"
+run = [{ task = "adguard:restart" }]
+
+[tasks.status]
+description = "Show every service's status on apollo"
+run = [{ task = "adguard:status" }]
+
+[tasks."packages:update"]
+description = "Upgrade OS packages on apollo"
+file = "../scripts/apt-upgrade"

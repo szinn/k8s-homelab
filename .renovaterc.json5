@@ -184,7 +184,7 @@
     },
     {
       description: ["Don't pin branches for support files"],
-      matchFileNames: [".taskfiles/**", "hack/**"],
+      matchFileNames: [".taskfiles/**", ".mise/machines/**", "hack/**"],
       matchDatasources: ["docker"],
       pinDigests: false,
     },

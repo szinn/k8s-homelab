@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Render the shared AdGuardHome.yaml for this host (MACHINE_IP -> ADGUARD_IP), push it and restart.
+# The repo is the source of truth: this overwrites the config AdGuard writes itself.
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${ADGUARD_IP:?}" "${MACHINES_DIR:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+sed "s/MACHINE_IP/${ADGUARD_IP}/g" "$MACHINES_DIR/files/adguard/AdGuardHome.yaml" >"$tmp"
+
+echo "${MACHINE_HOST}: pushing AdGuardHome config (${ADGUARD_IP})"
+scp -q "$tmp" "$target:/opt/AdGuardHome/AdGuardHome.yaml"
+ssh "$target" "chmod 600 /opt/AdGuardHome/AdGuardHome.yaml && systemctl restart AdGuardHome"

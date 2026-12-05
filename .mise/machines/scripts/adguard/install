@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Install AdGuardHome ADGUARD_VERSION into /opt/AdGuardHome as a service, then push its config.
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${ADGUARD_VERSION:?}" "${ADGUARD_ARCH:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+url="https://github.com/AdguardTeam/AdGuardHome/releases/download/${ADGUARD_VERSION}/AdGuardHome_linux_${ADGUARD_ARCH}.tar.gz"
+
+echo "Installing AdGuardHome ${ADGUARD_VERSION} on ${MACHINE_HOST}"
+# shellcheck disable=SC2029 # $url is meant to expand locally
+ssh "$target" "set -e
+  cd /opt
+  wget -q '$url' -O AdGuardHome.tar.gz
+  tar xf AdGuardHome.tar.gz
+  rm AdGuardHome.tar.gz
+  cd AdGuardHome
+  ./AdGuardHome -s install"
+
+"$MACHINES_DIR/scripts/adguard/config"

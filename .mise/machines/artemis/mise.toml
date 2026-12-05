@@ -1,0 +1,53 @@
+# artemis: AdGuardHome (primary DNS) and gatus (docker compose)
+# gatus tasks are file tasks in .mise/tasks/gatus/.
+
+[env]
+MACHINE_HOST = "artemis.zinn.tech"
+MACHINE_USER = "root"
+MACHINE_FILES = "{{config_root}}/files"
+ADGUARD_IP = "10.0.0.8"
+ADGUARD_ARCH = "arm64"
+
+[task_config]
+includes = ["../tasks/adguard.toml", ".mise/tasks"]
+
+[tasks.install]
+description = "Install every service on artemis"
+run = [
+  { task = "docker:install" },
+  { task = "node-exporter:install" },
+  { task = "adguard:install" },
+  { task = "gatus:install" },
+]
+
+[tasks.update]
+description = "Update every service on artemis"
+run = [{ task = "adguard:update" }, { task = "gatus:update" }]
+
+[tasks.config]
+description = "Push every service's config to artemis"
+run = [{ task = "adguard:config" }, { task = "gatus:config" }]
+
+[tasks.restart]
+description = "Restart every service on artemis"
+run = [{ task = "adguard:restart" }, { task = "gatus:restart" }]
+
+[tasks.status]
+description = "Show every service's status on artemis"
+run = [{ task = "adguard:status" }, { task = "gatus:status" }]
+
+[tasks."docker:install"]
+description = "Install docker and docker-compose"
+run = '''ssh "$MACHINE_USER@$MACHINE_HOST" 'set -e; apt-get update; apt-get upgrade -y; curl -fsSL https://get.docker.com -o /opt/get-docker.sh; sh /opt/get-docker.sh; rm /opt/get-docker.sh; apt-get install -y docker-compose; systemctl restart docker.service' '''
+
+[tasks."node-exporter:install"]
+description = "Install the Prometheus node exporter"
+run = '''ssh "$MACHINE_USER@$MACHINE_HOST" 'set -e; apt-get update; apt-get install -y prometheus-node-exporter; systemctl disable nvmf-autoconnect smartmontools; systemctl reset-failed' '''
+
+[tasks."gatus:restart"]
+description = "Restart gatus"
+run = 'ssh "$MACHINE_USER@$MACHINE_HOST" systemctl restart gatus'
+
+[tasks."packages:update"]
+description = "Upgrade OS packages on artemis"
+file = "../scripts/apt-upgrade"

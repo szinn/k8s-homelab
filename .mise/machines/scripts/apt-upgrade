@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Upgrade OS packages on a Debian/Ubuntu host.
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}"
+
+echo "${MACHINE_HOST}: upgrading packages"
+ssh "$MACHINE_USER@$MACHINE_HOST" "set -e
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update
+  apt-get upgrade -y
+  apt-get autoremove -y"

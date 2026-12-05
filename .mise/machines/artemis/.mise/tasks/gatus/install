@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Install gatus (systemd unit + docker compose) and push its config"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+files="$MACHINE_FILES/gatus"
+
+echo "${MACHINE_HOST}: installing gatus"
+ssh "$target" mkdir -p /opt/gatus
+scp -q "$files/gatus.service" "$target:/etc/systemd/system/gatus.service"
+scp -q "$files/docker-compose.yaml" "$target:/opt/gatus/docker-compose.yaml"
+scp -q "$files/gatus-environment" "$target:/opt/gatus/.env"
+ssh "$target" "systemctl daemon-reload && systemctl enable gatus"
+
+"$(dirname "$0")/config"

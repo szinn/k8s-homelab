@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run mise for the machine tasks in .mise/machines/.
+#   machine <host> run <task>   one host, short task names: `machine artemis run gatus:config`
+#   machine run <task>          fleet tasks: `machine run update-all`, `machine run '//...:status'`
+#   machine                     list every machine task
+set -euo pipefail
+
+machines="${REPO_ROOT:?not set; run via mise}/.mise/machines"
+(($#)) || set -- tasks ls --all
+
+if [[ "$1" != -* && -f "$machines/$1/mise.toml" ]]; then
+  host="$1"
+  shift
+  (($#)) || set -- tasks ls
+  exec mise -C "$machines/$host" "$@"
+fi
+exec mise -C "$machines" "$@"

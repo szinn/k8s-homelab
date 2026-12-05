@@ -9,7 +9,6 @@ services:
       - 8443:8443
     volumes:
       - /opt/gatus:/config
-      - /opt/certificates:/config/certificates
     networks:
       - backend
 

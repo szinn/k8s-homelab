@@ -1,0 +1,24 @@
+# AdGuardHome tasks, included by every host that runs AdGuard
+# ([task_config] includes = ["../tasks/adguard.toml"]). Tasks defined here run
+# with the including host's env: MACHINE_HOST, MACHINE_USER, ADGUARD_IP, ADGUARD_ARCH.
+# `file` paths are relative to the host's folder.
+
+["adguard:install"]
+description = "Install AdGuardHome and push its config"
+file = "../scripts/adguard/install"
+
+["adguard:update"]
+description = "Update AdGuardHome to ADGUARD_VERSION (no-op if already there)"
+file = "../scripts/adguard/update"
+
+["adguard:config"]
+description = "Push the AdGuardHome config and restart"
+file = "../scripts/adguard/config"
+
+["adguard:restart"]
+description = "Restart AdGuardHome"
+run = 'ssh "$MACHINE_USER@$MACHINE_HOST" systemctl restart AdGuardHome'
+
+["adguard:status"]
+description = "Show whether AdGuardHome is running and its version"
+file = "../scripts/adguard/status"

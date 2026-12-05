@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#MISE description="Push the gatus config (secrets from 1Password via op inject) and restart"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+files="$MACHINE_FILES/gatus"
+
+# The rendered config holds secrets: keep it in a private temp file and remove it on exit.
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+op inject --in-file "$files/gatus-config.yaml" --out-file "$tmp" --force >/dev/null
+
+echo "${MACHINE_HOST}: pushing gatus config"
+scp -q "$tmp" "$target:/opt/gatus/gatus.yaml"
+scp -q "$files/gatus-environment" "$target:/opt/gatus/.env"
+ssh "$target" "chmod 600 /opt/gatus/gatus.yaml && systemctl restart gatus"

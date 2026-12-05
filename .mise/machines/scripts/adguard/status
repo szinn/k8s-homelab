@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Show whether AdGuardHome is running, its installed version and the pinned version.
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${ADGUARD_VERSION:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+state="$(ssh "$target" systemctl is-active AdGuardHome || true)"
+installed="$(ssh "$target" /opt/AdGuardHome/AdGuardHome --version || echo "not installed")"
+echo "${MACHINE_HOST}: AdGuardHome ${state}; ${installed}; pinned ${ADGUARD_VERSION}"
+[[ "$state" == "active" ]]

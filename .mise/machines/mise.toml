@@ -1,0 +1,33 @@
+# Machine tasks: a mise monorepo with one config per host in <host>/mise.toml.
+# Run through bin/machine: `machine <host> run <task>`, or `machine run <fleet task>`.
+#
+# Task verbs: install, update, config, restart, status.
+#   <service>:<verb>  one service on a host (adguard:update)
+#   <verb>            every service on a host, in order (update)
+#   *-all             the fleet, from this file
+# packages:update (OS packages) is separate and never part of `update`.
+monorepo_root = true
+
+[monorepo]
+config_roots = ["*"]
+
+[env]
+MACHINES_DIR = "{{config_root}}"
+# No spaces around `=`: the Renovate annotation regex needs `=` right before the value.
+# renovate: datasource=github-releases depName=AdguardTeam/AdGuardHome
+ADGUARD_VERSION="v1.0.1"
+
+# AdGuard is the network's DNS: hosts are listed explicitly so they run one at a
+# time (a //... wildcard runs them in parallel and restarts both DNS servers at once).
+
+[tasks.update-all]
+description = "Update every service on every machine, one host at a time"
+run = [{ task = "//apollo:update" }, { task = "//artemis:update" }]
+
+[tasks."adguard:update-all"]
+description = "Update AdGuardHome on every AdGuard machine, one host at a time"
+run = [{ task = "//apollo:adguard:update" }, { task = "//artemis:adguard:update" }]
+
+[tasks."packages:update-all"]
+description = "Upgrade OS packages on every machine"
+run = [{ task = "//...:packages:update" }]

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Show whether gatus is running and its image"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+pinned="$(sed -n 's/^ *image: *//p' "$MACHINE_FILES/gatus/docker-compose.yaml")"
+state="$(ssh "$target" systemctl is-active gatus || true)"
+running="$(ssh "$target" "docker inspect --format '{{.Config.Image}}' \$(cd /opt/gatus && docker-compose ps -q gatus)" 2>/dev/null || echo "not running")"
+echo "${MACHINE_HOST}: gatus ${state}; running ${running}; pinned ${pinned}"
+[[ "$state" == "active" ]]

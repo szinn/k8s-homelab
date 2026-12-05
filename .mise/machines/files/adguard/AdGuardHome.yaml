@@ -112,7 +112,7 @@ statistics:
   enabled: true
 filters:
   - enabled: true
-    url: https://raw.githubusercontent.com/szinn/k8s-homelab/refs/heads/main/.taskfiles/Machine/files/adguard/local-allow-filter.txt
+    url: https://raw.githubusercontent.com/szinn/k8s-homelab/refs/heads/main/.mise/machines/files/adguard/local-allow-filter.txt
     name: Local allowed list
     id: 1
   - enabled: true
@@ -144,7 +144,7 @@ filters:
     name: Big OSID
     id: 8
   - enabled: true
-    url: https://raw.githubusercontent.com/szinn/k8s-homelab/refs/heads/main/.taskfiles/Machine/files/adguard/local-blocklist-filter.txt
+    url: https://raw.githubusercontent.com/szinn/k8s-homelab/refs/heads/main/.mise/machines/files/adguard/local-blocklist-filter.txt
     name: Local block list
     id: 9
 whitelist_filters: []
