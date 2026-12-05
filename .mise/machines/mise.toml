@@ -36,7 +36,8 @@ run = [{ task = "//apollo:adguard:update" }, { task = "//artemis:adguard:update"
 description = "Show the status of every service on every machine"
 # Read-only, so hosts run in parallel; --continue-on-error so one failing host
 # doesn't stop the others from reporting.
-run = "mise run --continue-on-error '//...:status'"
+quiet = true
+run = "mise run -q -o interleave --continue-on-error '//...:status'"
 
 [tasks."packages:update-all"]
 description = "Upgrade OS packages on every machine"

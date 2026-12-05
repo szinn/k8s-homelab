@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Show the installed and pinned FiraCode Nerd Font versions"
+#MISE quiet=true
 set -euo pipefail
 
 : "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${FONT_VERSION:?}"

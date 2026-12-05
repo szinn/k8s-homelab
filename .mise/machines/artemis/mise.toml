@@ -35,7 +35,8 @@ run = [{ task = "adguard:restart" }, { task = "gatus:restart" }]
 [tasks.status]
 description = "Show every service's status on artemis"
 # --continue-on-error so a failing service doesn't hide the next one's status.
-run = "mise run --continue-on-error adguard:status ::: gatus:status"
+quiet = true
+run = "mise run -q -o interleave --continue-on-error adguard:status ::: gatus:status"
 
 [tasks."docker:install"]
 description = "Install docker and docker-compose"

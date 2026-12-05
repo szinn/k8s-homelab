@@ -21,4 +21,5 @@ run = 'ssh "$MACHINE_USER@$MACHINE_HOST" systemctl restart AdGuardHome'
 
 ["adguard:status"]
 description = "Show whether AdGuardHome is running and its version"
+quiet = true
 file = "../scripts/adguard/status"

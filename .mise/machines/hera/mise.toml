@@ -33,7 +33,8 @@ run = [{ task = "cockpit:restart" }]
 [tasks.status]
 description = "Show every service's status on hera"
 # --continue-on-error so a failing service doesn't hide the next one's status.
-run = "mise run --continue-on-error cockpit:status ::: fonts:status"
+quiet = true
+run = "mise run -q -o interleave --continue-on-error cockpit:status ::: fonts:status"
 
 [tasks."cockpit:restart"]
 description = "Restart Cockpit"

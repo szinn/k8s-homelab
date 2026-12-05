@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Show whether Cockpit is listening and its package version"
+#MISE quiet=true
 set -euo pipefail
 
 : "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}"

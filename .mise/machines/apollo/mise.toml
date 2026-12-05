@@ -27,6 +27,7 @@ run = [{ task = "adguard:restart" }]
 
 [tasks.status]
 description = "Show every service's status on apollo"
+quiet = true
 run = [{ task = "adguard:status" }]
 
 [tasks."packages:update"]

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Show whether gatus is running and its image"
+#MISE quiet=true
 set -euo pipefail
 
 : "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}"
