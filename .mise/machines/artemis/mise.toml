@@ -53,3 +53,8 @@ run = 'ssh "$MACHINE_USER@$MACHINE_HOST" systemctl restart gatus'
 [tasks."packages:update"]
 description = "Upgrade OS packages on artemis"
 file = "../scripts/apt-upgrade"
+
+[tasks.reboot]
+description = "Reboot artemis"
+# ssh exits 255 when the host drops the connection while going down.
+run = 'ssh "$MACHINE_USER@$MACHINE_HOST" systemctl reboot || [ $? -eq 255 ]'

@@ -33,3 +33,8 @@ run = [{ task = "adguard:status" }]
 [tasks."packages:update"]
 description = "Upgrade OS packages on apollo"
 file = "../scripts/apt-upgrade"
+
+[tasks.reboot]
+description = "Reboot apollo"
+# ssh exits 255 when the host drops the connection while going down.
+run = 'ssh "$MACHINE_USER@$MACHINE_HOST" systemctl reboot || [ $? -eq 255 ]'

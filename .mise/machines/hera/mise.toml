@@ -43,3 +43,8 @@ run = 'ssh "$MACHINE_USER@$MACHINE_HOST" sudo -n systemctl restart cockpit.socke
 [tasks."packages:update"]
 description = "Upgrade OS packages on hera"
 run = 'ssh "$MACHINE_USER@$MACHINE_HOST" sudo -n dnf upgrade -y'
+
+[tasks.reboot]
+description = "Reboot hera"
+# ssh exits 255 when the host drops the connection while going down.
+run = 'ssh "$MACHINE_USER@$MACHINE_HOST" sudo -n systemctl reboot || [ $? -eq 255 ]'
