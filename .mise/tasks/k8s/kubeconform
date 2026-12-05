@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
+#MISE description="Validate the cluster's manifests with kubeconform"
+# Builds every plain kustomization under apps/ with kustomize, and every Flux
+# Kustomization (install.yaml) with `flux build`, and pipes them to kubeconform.
+# CI has its own copy in .github/scripts/kubeconform.sh.
 set -o errexit
 set -o pipefail
 
-KUBERNETES_DIR=$1
-
-[[ -z "${KUBERNETES_DIR}" ]] && echo "Kubernetes location not specified" && exit 1
-
+: "${CLUSTER:?run via main or staging}" "${KUBERNETES_DIR:?}" "${REPO_ROOT:?}"
 KUBERNETES_DIR=$(realpath "${KUBERNETES_DIR}")
-REPO_ROOT=$(dirname "$(dirname "${KUBERNETES_DIR}")")
+REPO_ROOT=$(realpath "${REPO_ROOT}")
 
 kustomize_args=("--load-restrictor=LoadRestrictionsNone")
 kustomize_config="kustomization.yaml"

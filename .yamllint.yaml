@@ -1,6 +1,5 @@
 ---
 ignore: |
-  hack/
   .private/
   .terraform/
   .venv/

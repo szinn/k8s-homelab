@@ -2,9 +2,6 @@
 area/github:
   - changed-files:
       - any-glob-to-any-file: ".github/**/*"
-area/hack:
-  - changed-files:
-      - any-glob-to-any-file: "hack/**/*"
 area/infrastructure:
   - changed-files:
       - any-glob-to-any-file: "terraform/**/*"

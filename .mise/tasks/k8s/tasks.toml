@@ -1,0 +1,45 @@
+# Kubernetes helpers for one cluster: run them through the wrappers
+# (`staging run k8s:netshoot`), which set CLUSTER and KUBECONFIG.
+# --context "$CLUSTER" is passed as well, so a task can't act on another cluster.
+
+["k8s:netshoot"]
+description = "Start a netshoot debugging pod and attach to it"
+interactive = true
+run = '''
+: "${CLUSTER:?run via main or staging}"
+kubectl netshoot run netshoot --context "$CLUSTER"
+'''
+
+["k8s:browse-pvc"]
+description = "Mount a PVC in a throwaway alpine pod at /mnt and open a shell"
+interactive = true
+usage = '''
+arg "<ns>" help="Namespace of the PVC"
+arg "<claim>" help="Name of the PVC"
+'''
+run = '''
+: "${CLUSTER:?run via main or staging}"
+kubectl --context "$CLUSTER" run -n "$usage_ns" "browse-pvc-$usage_claim" -it --rm --restart=Never \
+  --image=mirror.gcr.io/alpine:latest \
+  --overrides='{"spec":{"containers":[{"name":"browse-pvc","image":"mirror.gcr.io/alpine:latest","stdin":true,"tty":true,"command":["/bin/sh"],"workingDir":"/mnt","volumeMounts":[{"mountPath":"/mnt","name":"data"}]}],"volumes":[{"name":"data","persistentVolumeClaim":{"claimName":"{{ usage.claim }}"}}]}}'
+'''
+
+["k8s:debug-node"]
+description = "Open a privileged shell on a node (host filesystem at /host)"
+interactive = true
+usage = 'arg "<node>" help="Name of the node"'
+run = '''
+: "${CLUSTER:?run via main or staging}"
+trap 'kubectl --context "$CLUSTER" delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug --field-selector "spec.nodeName=$usage_node" --ignore-not-found --wait=false' EXIT
+kubectl --context "$CLUSTER" debug "node/$usage_node" -n default -it --image=mirror.gcr.io/alpine:latest --profile=sysadmin
+'''
+
+["k8s:prune-pods"]
+description = "Delete Failed (including Evicted) and Succeeded pods in every namespace"
+# Not Pending: those can be pods waiting to be scheduled or for a volume.
+run = '''
+: "${CLUSTER:?run via main or staging}"
+for phase in Failed Succeeded; do
+  kubectl --context "$CLUSTER" delete pods -A --field-selector "status.phase=$phase" --ignore-not-found=true
+done
+'''

@@ -14,7 +14,6 @@ env:
   SCRIPTS_DIR: "{{.ROOT_DIR}}/scripts"
 
 includes:
-  kubernetes: .taskfiles/Kubernetes
   postgres: .taskfiles/Postgres
 
 tasks:
