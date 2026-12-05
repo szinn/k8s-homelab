@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Push cockpit.conf and restart Cockpit"
+# cockpit.conf lets Cockpit run behind envoy-internal (plaintext from Envoy,
+# Origins for the websocket check). Both the socket and the service must restart
+# for changes to apply.
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+echo "${MACHINE_HOST}: pushing cockpit.conf"
+# No root SSH: stream the file to sudo, which writes it with root ownership.
+ssh "$target" sudo -n install -m 644 -o root -g root /dev/stdin /etc/cockpit/cockpit.conf <"$MACHINE_FILES/cockpit.conf"
+# Separate commands rather than a script: the login shell on hera is fish.
+ssh "$target" sudo -n systemctl enable --now cockpit.socket
+ssh "$target" sudo -n systemctl restart cockpit.socket cockpit.service

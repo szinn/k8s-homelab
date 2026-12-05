@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Show the installed and pinned FiraCode Nerd Font versions"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${FONT_VERSION:?}"
+
+installed="$(ssh "$MACHINE_USER@$MACHINE_HOST" cat .local/share/fonts/FiraCode/.version 2>/dev/null || echo "not installed")"
+echo "${MACHINE_HOST}: FiraCode Nerd Font ${installed}; pinned ${FONT_VERSION}"
+[[ "$installed" == "$FONT_VERSION" ]]

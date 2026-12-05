@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#MISE description="Install the FiraCode Nerd Font FONT_VERSION for MACHINE_USER"
+# Installs into ~/.local/share/fonts/FiraCode/, replacing it whole so no stale
+# files are left, and records the version in a marker for fonts:update.
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${FONT_VERSION:?}"
+url="https://github.com/ryanoasis/nerd-fonts/releases/download/${FONT_VERSION}/FiraCode.zip"
+
+echo "${MACHINE_HOST}: installing FiraCode Nerd Font ${FONT_VERSION} for ${MACHINE_USER}"
+# The login shell on hera is fish, so run the remote steps in bash explicitly.
+ssh "$MACHINE_USER@$MACHINE_HOST" bash -s -- "$url" "$FONT_VERSION" <<'EOF'
+set -euo pipefail
+url="$1"
+version="$2"
+fonts="$HOME/.local/share/fonts"
+zip="$(mktemp --suffix=.zip)"
+trap 'rm -f "$zip"' EXIT
+curl -fsSL -o "$zip" "$url"
+mkdir -p "$fonts"
+# Earlier installs unzipped straight into the fonts folder
+rm -f "$fonts"/FiraCode*
+rm -rf "$fonts/FiraCode"
+unzip -q -o "$zip" -d "$fonts/FiraCode"
+echo "$version" >"$fonts/FiraCode/.version"
+fc-cache -f "$fonts"
+echo "installed $(find "$fonts/FiraCode" -name '*.ttf' | wc -l) font files"
+EOF

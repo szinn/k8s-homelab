@@ -1,0 +1,43 @@
+# hera: Fedora workstation running Cockpit (proxied by envoy-internal as
+# hera-cockpit.zinn.ca) and scotte's FiraCode Nerd Font.
+# cockpit and fonts tasks are file tasks in .mise/tasks/.
+
+[env]
+MACHINE_HOST = "hera.zinn.tech"
+# Root SSH isn't allowed on hera: connect as scotte (passwordless sudo) and use
+# `sudo` for system changes. The fonts are scotte's, so they need no sudo.
+MACHINE_USER = "scotte"
+MACHINE_FILES = "{{config_root}}/files"
+# Fedora Workstation ships Cockpit as these packages, not the `cockpit` metapackage.
+COCKPIT_PACKAGES = "cockpit-ws cockpit-system"
+# No spaces around `=`: the Renovate annotation regex needs `=` right before the value.
+# renovate: datasource=github-releases depName=ryanoasis/nerd-fonts
+FONT_VERSION="v3.5.1"
+
+[tasks.install]
+description = "Install every service on hera"
+run = [{ task = "cockpit:install" }, { task = "fonts:install" }]
+
+[tasks.update]
+description = "Update every service on hera"
+run = [{ task = "fonts:update" }]
+
+[tasks.config]
+description = "Push every service's config to hera"
+run = [{ task = "cockpit:config" }]
+
+[tasks.restart]
+description = "Restart every service on hera"
+run = [{ task = "cockpit:restart" }]
+
+[tasks.status]
+description = "Show every service's status on hera"
+run = [{ task = "cockpit:status" }, { task = "fonts:status" }]
+
+[tasks."cockpit:restart"]
+description = "Restart Cockpit"
+run = 'ssh "$MACHINE_USER@$MACHINE_HOST" sudo -n systemctl restart cockpit.socket cockpit.service'
+
+[tasks."packages:update"]
+description = "Upgrade OS packages on hera"
+run = 'ssh "$MACHINE_USER@$MACHINE_HOST" sudo -n dnf upgrade -y'

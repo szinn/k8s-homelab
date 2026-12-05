@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Show whether Cockpit is listening and its package version"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+state="$(ssh "$target" systemctl is-active cockpit.socket || true)"
+version="$(ssh "$target" rpm -q cockpit-ws || echo "not installed")"
+echo "${MACHINE_HOST}: cockpit.socket ${state}; ${version}"
+[[ "$state" == "active" ]]

@@ -68,13 +68,6 @@ tasks:
       - ssh root@ragnar.zinn.tech chmod u+rw,g-wx,o-wx /etc/chrony/conf.d/0-ntp-allow.conf
       - ssh root@ragnar.zinn.tech systemctl restart chrony
 
-  update-hera-configuration:
-    desc: Update Hera configuration
-    cmds:
-      - scp "{{.FILES_DIR}}/hera/cockpit.conf" root@hera.zinn.tech:/etc/cockpit/cockpit.conf
-      - ssh root@hera.zinn.tech systemctl enable --now cockpit.socket
-      - ssh root@hera.zinn.tech systemctl restart cockpit.socket
-
   # update-styx-certificate:
   #   desc: Update Styx certificate
   #   cmds:
@@ -107,18 +100,3 @@ tasks:
       - scp "{{.FILES_DIR}}/styx/multicast-relay.service" root@styx.zinn.tech:/etc/systemd/system/multicast-relay.service
       - ssh root@styx.zinn.tech systemctl enable multicast-relay
       - ssh root@styx.zinn.tech systemctl start multicast-relay
-
-  update-hera-linux-packages:
-    desc: Update hera linux machines
-    cmds:
-      - ssh root@hera.zinn.tech 'dnf upgrade -y'
-
-  install-hera-configuration:
-    desc: Install Hera configuration
-    vars:
-      # renovate: datasource=github-releases depName=ryanoasis/nerd-fonts
-      FONT_VERSION: v3.5.1
-    cmds:
-      - ssh scotte@hera.zinn.tech curl -o /tmp/FiraCode.zip -L https://github.com/ryanoasis/nerd-fonts/releases/download/{{.FONT_VERSION}}/FiraCode.zip
-      - ssh scotte@hera.zinn.tech unzip -o /tmp/FiraCode.zip -d /home/scotte/.local/share/fonts
-      - ssh scotte@hera.zinn.tech fc-cache -vf /home/scotte/.local/share/fonts

@@ -22,7 +22,11 @@ ADGUARD_VERSION="v1.0.1"
 
 [tasks.update-all]
 description = "Update every service on every machine, one host at a time"
-run = [{ task = "//apollo:update" }, { task = "//artemis:update" }]
+run = [
+  { task = "//apollo:update" },
+  { task = "//artemis:update" },
+  { task = "//hera:update" },
+]
 
 [tasks."adguard:update-all"]
 description = "Update AdGuardHome on every AdGuard machine, one host at a time"

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Install Cockpit (no-op if already installed) and push its config"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${COCKPIT_PACKAGES:?}"
+
+echo "${MACHINE_HOST}: installing Cockpit (${COCKPIT_PACKAGES})"
+# shellcheck disable=SC2029 # $COCKPIT_PACKAGES is meant to expand locally
+ssh "$MACHINE_USER@$MACHINE_HOST" "sudo -n dnf install -y $COCKPIT_PACKAGES"
+
+"$(dirname "$0")/config"

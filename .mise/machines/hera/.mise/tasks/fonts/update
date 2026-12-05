@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#MISE description="Update the FiraCode Nerd Font to FONT_VERSION (no-op if already there)"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${FONT_VERSION:?}"
+
+installed="$(ssh "$MACHINE_USER@$MACHINE_HOST" cat .local/share/fonts/FiraCode/.version 2>/dev/null || true)"
+if [[ "$installed" == "$FONT_VERSION" ]]; then
+  echo "${MACHINE_HOST}: FiraCode Nerd Font already at ${FONT_VERSION}"
+  exit 0
+fi
+
+"$(dirname "$0")/install"
