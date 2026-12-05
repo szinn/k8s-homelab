@@ -9,5 +9,11 @@ target="$MACHINE_USER@$MACHINE_HOST"
 pinned="$(sed -n 's/^ *image: *//p' "$MACHINE_FILES/gatus/docker-compose.yaml")"
 state="$(ssh "$target" systemctl is-active gatus || true)"
 running="$(ssh "$target" "docker inspect --format '{{.Config.Image}}' \$(cd /opt/gatus && docker-compose ps -q gatus)" 2>/dev/null || echo "not running")"
-echo "${MACHINE_HOST}: gatus ${state}; running ${running}; pinned ${pinned}"
+
+# Show only the tag (ghcr.io/twin/gatus:v5.38.0@sha256:… -> v5.38.0), but compare
+# the full references so a digest-only change still shows as different.
+tag() { local ref="${1%@*}"; echo "${ref##*:}"; }
+summary="running $(tag "$running"); pinned $(tag "$pinned")"
+[[ "$running" == "$pinned" ]] || summary+=" (differs: run gatus:update)"
+echo "${MACHINE_HOST}: gatus ${state}; ${summary}"
 [[ "$state" == "active" ]]
