@@ -1,0 +1,109 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bookboss
+  # Temporary: exists on staging only to test `staging run db:restore bookboss`
+  # against main's dump. No SSO, no imports (Bookdrop is an emptyDir).
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  values:
+    defaultPodOptions:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+    controllers:
+      bookboss:
+        strategy: Recreate
+        annotations:
+          secret.reloader.stakater.com/reload: bookboss-secret
+        pod:
+          enableServiceLinks: false
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+        containers:
+          bookboss:
+            image:
+              repository: ghcr.io/szinn/bookboss
+              tag: v0.8.40@sha256:0d900b26739ad4e6385ad0e949ef69bbd8d2ca887939020c9098d6bed974b37b
+            env:
+              BOOKBOSS__FRONTEND__BASE_URL: "https://bookboss.test.zinn.ca"
+              BOOKBOSS__LIBRARY__LIBRARY_PATH: "/library/books"
+              BOOKBOSS__IMPORT__BOOKDROP_PATH: "/library/bookdrop"
+              BOOKBOSS__IMPORT__POLL_INTERVAL_SECS: 60
+              BOOKBOSS__IMPORT__WORKER_POLL_INTERVAL_SECS: 5
+              TZ: "America/Toronto"
+              RUST_LOG: "DEBUG"
+            envFrom:
+              - secretRef:
+                  name: bookboss-secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: &port 8080
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: *port
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+    service:
+      bookboss:
+        ports:
+          http:
+            port: *port
+            primary: true
+          grpc:
+            port: 8081
+            targetPort: 8081
+            appProtocol: grpc
+
+    route:
+      internal:
+        hostnames:
+          - "{{ .Release.Name }}.test.zinn.ca"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+
+    persistence:
+      library:
+        existingClaim: media-media
+        advancedMounts:
+          bookboss:
+            bookboss:
+              - path: /library/books
+                subPath: BookLibrary/Books
+      # emptyDir so staging doesn't import (and move) the books dropped for main
+      bookdrop:
+        type: emptyDir
+        advancedMounts:
+          bookboss:
+            bookboss:
+              - path: /library/bookdrop
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
