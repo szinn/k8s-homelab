@@ -193,7 +193,7 @@
     },
     {
       description: ["Don't pin branches for support files"],
-      matchFileNames: [".taskfiles/**", ".mise/machines/**"],
+      matchFileNames: [".mise/machines/**"],
       matchDatasources: ["docker"],
       pinDigests: false,
     },

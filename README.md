@@ -32,7 +32,7 @@ This is my mono repo for my home infrastructure. It's based loosely on the templ
 
 It follows the concept of Infrastructure as Code and by using tools such [Flux](https://github.com/fluxcd/flux2),
 [Renovate](https://github.com/renovatebot/renovate),
-[go-task](https://github.com/go-task/task) and shell scripts, creates a reproducible, mostly self-managing implementation.
+[mise](https://mise.jdx.dev) tasks and shell scripts, creates a reproducible, mostly self-managing implementation.
 
 My original implementation was running on the Ryzen using custom shell scripts and 35+ docker containers managed by hand. Any upgrades, system resets, etc, all had to be manually resolved.
 It mostly ran just fine. Applying the principle "If it ain't broke, it isn't complicated enough" led me to add machines, memory, functionality to achieve a much more automated, self-managing cluster. Plus I have learned a lot!
@@ -131,7 +131,7 @@ If additional iterations are required, I will usually try and do amended commits
 The repository directories are:
 
 - **.github**: GitHub support files and renovate configuration.
-- **.taskfiles**: Auxiliary files used for the task command-line tool.
+- **.mise**: mise config (environment, tools), shared tasks (`.mise/tasks`) and per-machine tasks (`.mise/machines`).
 - **kubernetes**: The clusters themselves.
   - **main**: The main cluster
     - **apps**: The applications to load.

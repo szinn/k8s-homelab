@@ -14,8 +14,7 @@
   "material-icon-theme.folders.associations": {
     // top level
     ".github/workflows": "ci",
-    ".taskfiles": "utils",
-    "hack": "tools",
+    ".mise": "utils",
     "scripts": "tools",
     "terraform": "terraform",
     // namespaces

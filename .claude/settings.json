@@ -14,7 +14,7 @@
     "version": null,
     "packageManager": null
   },
-  "exampleFiles": ["helm-release.yaml", "talconfig.yaml", "Taskfile.yaml", "helmrelease.yaml", "kustomization.yaml"],
+  "exampleFiles": ["helm-release.yaml", "talconfig.yaml", "helmrelease.yaml", "kustomization.yaml"],
   "exampleFilesGeneratedAt": 1766344103186,
   "permissions": {
     "additionalDirectories": ["/Users/scotte/Development/Projects/Insights"],

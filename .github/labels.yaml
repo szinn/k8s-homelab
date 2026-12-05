@@ -4,18 +4,14 @@
   color: "72ccf3"
   description: >-
     Changes made in the github directory
-- name: area/hack
-  color: "72ccf3"
-  description: >-
-    Changes made in the hack directory
 - name: area/infrastructure
   color: "72ccf3"
   description: >-
     Changes made in the infrastructure directory
-- name: area/taskfile
+- name: area/mise
   color: "72ccf3"
   description: >-
-    Changes made in the taskfile directory
+    Changes made to mise config and tasks
 - name: cluster/main
   color: "72ccf3"
   description: >-

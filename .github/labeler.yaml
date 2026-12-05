@@ -5,11 +5,12 @@ area/github:
 area/infrastructure:
   - changed-files:
       - any-glob-to-any-file: "terraform/**/*"
-area/taskfile:
+area/mise:
   - changed-files:
       - any-glob-to-any-file:
-          - ".taskfiles/**/*"
-          - "Taskfile.yaml"
+          - ".mise/**/*"
+          - "clusters/*/mise.toml"
+          - "bin/**/*"
 cluster/main:
   - changed-files:
       - any-glob-to-any-file: "kubernetes/main/**/*"
