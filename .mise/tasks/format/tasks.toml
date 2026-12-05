@@ -1,0 +1,26 @@
+# Formatting tasks. Prettier reads .prettierrc, and both .gitignore and
+# .prettierignore (its default), so gitignored paths such as .insights/ are skipped.
+# The globs match the files CI's prettier job checks (.github/workflows/lint.yaml).
+
+[format]
+description = "Format Markdown, YAML, JSON and mise configs"
+depends = ["format:markdown", "format:yaml", "format:json", "format:mise"]
+
+["format:markdown"]
+description = "Format Markdown with prettier"
+run = "prettier --log-level warn --write '**/*.md'"
+
+["format:yaml"]
+description = "Format YAML with prettier"
+run = "prettier --log-level warn --write '**/*.{yaml,yml}'"
+
+["format:json"]
+description = "Format JSON with prettier"
+run = "prettier --log-level warn --write '**/*.json'"
+
+["format:check"]
+description = "Check formatting without changing files (what CI checks, plus mise configs)"
+run = [
+  "prettier --log-level warn --check '**/*.{md,yaml,yml,json}'",
+  ".mise/tasks/format/mise --check",
+]

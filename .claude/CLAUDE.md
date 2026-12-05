@@ -37,12 +37,12 @@ A new app has to be added to its namespace's `kustomization.yaml` `resources:`, 
 
 ## Commands
 
-| Task | Command |
-| --- | --- |
-| Validate | `task kubernetes:kubeconform cluster=<main\|staging>` |
-| Force sync | `task flux:sync cluster=<main\|staging>` |
+| Task                    | Command                                                       |
+| ----------------------- | ------------------------------------------------------------- |
+| Validate                | `task kubernetes:kubeconform cluster=<main\|staging>`         |
+| Force sync              | `task flux:sync cluster=<main\|staging>`                      |
 | Talos/bootstrap recipes | `just <main\|staging> <recipe>` (sets KUBECONFIG/TALOSCONFIG) |
-| kubectl/flux | pass `--context main` or `--context staging` |
+| kubectl/flux            | pass `--context main` or `--context staging`                  |
 
 ## Insights
 

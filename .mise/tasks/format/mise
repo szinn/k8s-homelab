@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="Format every mise config in the repo with mise fmt"
+#USAGE flag "--check" help="Report unformatted configs without changing them"
+# `mise fmt` only formats the configs in one directory (--all would also touch the
+# global config), so run it in each directory that has one.
+set -euo pipefail
+
+cd "${REPO_ROOT:?not set; run via mise}"
+args=()
+[[ "${usage_check:-false}" == "true" ]] && args+=(--check)
+
+status=0
+while IFS= read -r cfg; do
+  dir="$(dirname "$cfg")"
+  [[ "$dir" == */.mise ]] && dir="${dir%/.mise}"
+  mise -C "$dir" fmt "${args[@]}" || status=1
+done < <(find . -path ./.jj -prune -o -path ./.git -prune -o \( -name mise.toml -o -path '*/.mise/config.toml' \) -print | sort)
+exit "$status"

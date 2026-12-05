@@ -13,9 +13,9 @@ config_roots = ["*"]
 
 [env]
 MACHINES_DIR = "{{config_root}}"
-# No spaces around `=`: the Renovate annotation regex needs `=` right before the value.
+# Keep the renovate comment directly above the value (custom manager in .renovaterc.json5).
 # renovate: datasource=github-releases depName=AdguardTeam/AdGuardHome
-ADGUARD_VERSION="v1.0.1"
+ADGUARD_VERSION = "v1.0.1"
 
 # AdGuard is the network's DNS: hosts are listed explicitly so they run one at a
 # time (a //... wildcard runs them in parallel and restarts both DNS servers at once).
@@ -30,7 +30,10 @@ run = [
 
 [tasks."adguard:update-all"]
 description = "Update AdGuardHome on every AdGuard machine, one host at a time"
-run = [{ task = "//apollo:adguard:update" }, { task = "//artemis:adguard:update" }]
+run = [
+  { task = "//apollo:adguard:update" },
+  { task = "//artemis:adguard:update" },
+]
 
 [tasks.status-all]
 description = "Show the status of every service on every machine"

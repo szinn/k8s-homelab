@@ -10,9 +10,9 @@ MACHINE_USER = "scotte"
 MACHINE_FILES = "{{config_root}}/files"
 # Fedora Workstation ships Cockpit as these packages, not the `cockpit` metapackage.
 COCKPIT_PACKAGES = "cockpit-ws cockpit-system"
-# No spaces around `=`: the Renovate annotation regex needs `=` right before the value.
+# Keep the renovate comment directly above the value (custom manager in .renovaterc.json5).
 # renovate: datasource=github-releases depName=ryanoasis/nerd-fonts
-FONT_VERSION="v3.5.1"
+FONT_VERSION = "v3.5.1"
 
 [tasks.install]
 description = "Install every service on hera"

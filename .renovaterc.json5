@@ -28,6 +28,15 @@
       versioningTemplate: "semver",
       extractVersionTemplate: "^v?(?<version>.+)$",
     },
+    {
+      customType: "regex",
+      description: "Update versions in mise.toml [env] annotated with a # renovate: comment (mise fmt writes KEY = \"value\", which the preset's regex doesn't match)",
+      managerFilePatterns: ["/(^|/)mise\\.toml$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( versioning=(?<versioning>\\S+))?\\n[A-Z0-9_]+\\s*=\\s*\"(?<currentValue>[^\"]+)\"",
+      ],
+      versioningTemplate: "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}",
+    },
   ],
   packageRules: [
     {

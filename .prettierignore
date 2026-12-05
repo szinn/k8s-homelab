@@ -2,3 +2,5 @@
 .venv
 .vscode
 *.sops.*
+.tokensave
+.claude/settings.local.json

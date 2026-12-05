@@ -15,7 +15,6 @@ env:
 
 includes:
   flux: .taskfiles/Flux
-  format: .taskfiles/Format
   kubernetes: .taskfiles/Kubernetes
   postgres: .taskfiles/Postgres
   pre-commit: .taskfiles/Pre-commit
