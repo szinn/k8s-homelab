@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Install multicast-relay (pinned script + unit) and enable it at boot"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}"
+
+"$(dirname "$0")/config"
+ssh "$MACHINE_USER@$MACHINE_HOST" systemctl enable multicast-relay

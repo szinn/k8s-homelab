@@ -1,0 +1,25 @@
+# pikvm: PiKVM (Arch Linux ARM, read-only root filesystem) driving the TESmart switch.
+# OS updates are done by hand with `pikvm-update`, so there's no packages:update.
+# kvmd tasks are file tasks in .mise/tasks/.
+
+[env]
+MACHINE_HOST = "pikvm.zinn.tech"
+MACHINE_USER = "root"
+MACHINE_FILES = "{{config_root}}/files"
+
+[tasks.config]
+description = "Push every service's config to pikvm"
+run = [{ task = "kvmd:config" }]
+
+[tasks.restart]
+description = "Restart every service on pikvm"
+run = [{ task = "kvmd:restart" }]
+
+[tasks.status]
+description = "Show every service's status on pikvm"
+quiet = true
+run = [{ task = "kvmd:status" }]
+
+[tasks."kvmd:restart"]
+description = "Restart kvmd"
+run = 'ssh "$MACHINE_USER@$MACHINE_HOST" systemctl restart kvmd'

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Show whether chrony is running and whether its config matches the repo"
+#MISE quiet=true
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+state="$(ssh "$target" systemctl is-active chrony || true)"
+if ssh "$target" cat /etc/chrony/conf.d/0-ntp-allow.conf 2>/dev/null | cmp -s - "$MACHINE_FILES/0-ntp-allow.conf"; then
+  drift="config matches repo"
+else
+  drift="config differs from repo (run chrony:config)"
+fi
+echo "${MACHINE_HOST}: chrony ${state}; ${drift}"
+[[ "$state" == "active" ]]

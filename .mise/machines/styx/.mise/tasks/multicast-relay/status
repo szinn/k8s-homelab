@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#MISE description="Show whether multicast-relay is running and whether its unit and script match the repo"
+#MISE quiet=true
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}" "${MULTICAST_RELAY_REF:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+state="$(ssh "$target" systemctl is-active multicast-relay || true)"
+enabled="$(ssh "$target" systemctl is-enabled multicast-relay || true)"
+if ssh "$target" cat /etc/systemd/system/multicast-relay.service 2>/dev/null | cmp -s - "$MACHINE_FILES/multicast-relay.service"; then
+  unit="unit matches repo"
+else
+  unit="unit differs from repo (run multicast-relay:config)"
+fi
+ref="$(ssh "$target" cat /data/multicast-relay/.ref 2>/dev/null || true)"
+if [[ "$ref" == "$MULTICAST_RELAY_REF" ]]; then
+  script="script at ${ref:0:12}"
+else
+  script="script not at pinned ${MULTICAST_RELAY_REF:0:12} (run multicast-relay:config)"
+fi
+echo "${MACHINE_HOST}: multicast-relay ${state}, ${enabled}; ${unit}; ${script}"
+[[ "$state" == "active" ]]

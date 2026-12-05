@@ -1,0 +1,27 @@
+# ragnar: TrueNAS SCALE (NAS, NTP server for the LAN).
+# TrueNAS manages its own updates (apt is disabled), so there's no packages:update.
+# A TrueNAS upgrade can replace /etc: chrony:status shows when the config needs pushing again.
+# files/{minio,node-exporter,smartctl-exporter}.yaml are reference copies of the TrueNAS
+# app overrides, applied by hand.
+
+[env]
+MACHINE_HOST = "ragnar.zinn.tech"
+MACHINE_USER = "root"
+MACHINE_FILES = "{{config_root}}/files"
+
+[tasks.config]
+description = "Push every service's config to ragnar"
+run = [{ task = "chrony:config" }]
+
+[tasks.restart]
+description = "Restart every service on ragnar"
+run = [{ task = "chrony:restart" }]
+
+[tasks.status]
+description = "Show every service's status on ragnar"
+quiet = true
+run = [{ task = "chrony:status" }]
+
+[tasks."chrony:restart"]
+description = "Restart chrony"
+run = 'ssh "$MACHINE_USER@$MACHINE_HOST" systemctl restart chrony'

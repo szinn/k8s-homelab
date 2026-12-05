@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="Show whether kvmd is running, its version, and whether its config matches the repo"
+#MISE quiet=true
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+state="$(ssh "$target" systemctl is-active kvmd || true)"
+version="$(ssh "$target" pacman -Q kvmd || echo "kvmd not installed")"
+rootfs="$(ssh "$target" findmnt -no OPTIONS / | cut -d, -f1)"
+if ssh "$target" cat /etc/kvmd/override.yaml | cmp -s - "$MACHINE_FILES/override.yaml"; then
+  drift="config matches repo"
+else
+  drift="config differs from repo (run kvmd:config)"
+fi
+echo "${MACHINE_HOST}: kvmd ${state}; ${version}; rootfs ${rootfs}; ${drift}"
+[[ "$state" == "active" ]]

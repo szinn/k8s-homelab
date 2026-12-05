@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="Push kvmd override.yaml and restart kvmd"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+echo "${MACHINE_HOST}: pushing kvmd override.yaml"
+# The root filesystem is read-only: switch it to rw, and always back to ro, even on failure.
+ssh "$target" rw
+trap 'ssh "$target" ro' EXIT
+scp -q "$MACHINE_FILES/override.yaml" "$target:/etc/kvmd/override.yaml"
+ssh "$target" ro
+trap - EXIT
+ssh "$target" systemctl restart kvmd

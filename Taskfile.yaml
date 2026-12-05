@@ -17,7 +17,6 @@ includes:
   flux: .taskfiles/Flux
   format: .taskfiles/Format
   kubernetes: .taskfiles/Kubernetes
-  machine: .taskfiles/Machine
   postgres: .taskfiles/Postgres
   pre-commit: .taskfiles/Pre-commit
   sops: .taskfiles/Sops

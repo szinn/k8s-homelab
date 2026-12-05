@@ -1,0 +1,14 @@
+[Unit]
+Description=Multicast Relay
+Wants=multi-user.target
+After=multi-user.target
+
+[Service]
+# The script is stored in /data (persists across reboots and UniFi OS firmware
+# updates) at a pinned commit by multicast-relay:install/config; no download at start.
+ExecStart=/usr/bin/python3 /data/multicast-relay/multicast-relay.py --interfaces br20 br98 br99
+Type=oneshot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

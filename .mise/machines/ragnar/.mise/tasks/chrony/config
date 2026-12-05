@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Push the chrony NTP allow list and restart chrony"
+# Root's login shell on ragnar is zsh, so remote commands are kept to single plain commands.
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+
+echo "${MACHINE_HOST}: pushing chrony 0-ntp-allow.conf"
+ssh "$target" install -m 644 /dev/stdin /etc/chrony/conf.d/0-ntp-allow.conf <"$MACHINE_FILES/0-ntp-allow.conf"
+ssh "$target" systemctl restart chrony

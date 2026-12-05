@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+#MISE description="Store the pinned multicast-relay script, push the unit and restart"
+set -euo pipefail
+
+: "${MACHINE_HOST:?run as a host task}" "${MACHINE_USER:?}" "${MACHINE_FILES:?}" "${MULTICAST_RELAY_REF:?}"
+target="$MACHINE_USER@$MACHINE_HOST"
+url="https://raw.githubusercontent.com/alsmith/multicast-relay/${MULTICAST_RELAY_REF}/multicast-relay.py"
+
+echo "${MACHINE_HOST}: storing multicast-relay.py at ${MULTICAST_RELAY_REF:0:12}"
+ssh "$target" bash -s -- "$url" "$MULTICAST_RELAY_REF" <<'EOF'
+set -euo pipefail
+url="$1"
+ref="$2"
+dir=/data/multicast-relay
+mkdir -p "$dir"
+if [[ "$(cat "$dir/.ref" 2>/dev/null)" != "$ref" ]]; then
+  tmp="$(mktemp "$dir/.download.XXXXXX")"
+  trap 'rm -f "$tmp"' EXIT
+  curl -fsSL -o "$tmp" "$url"
+  mv "$tmp" "$dir/multicast-relay.py"
+  echo "$ref" >"$dir/.ref"
+fi
+EOF
+
+echo "${MACHINE_HOST}: pushing multicast-relay.service"
+scp -q "$MACHINE_FILES/multicast-relay.service" "$target:/etc/systemd/system/multicast-relay.service"
+ssh "$target" "systemctl daemon-reload && systemctl restart multicast-relay"

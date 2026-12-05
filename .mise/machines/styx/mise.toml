@@ -1,0 +1,33 @@
+# styx: UniFi Dream Machine SE (UniFi OS). Runs multicast-relay between VLAN bridges.
+# Firmware is managed by UniFi, so there's no packages:update. A firmware update can
+# reset /etc: multicast-relay:status shows when the unit needs pushing again.
+# files/bgp-configuration.txt is a reference copy of the BGP config, applied by hand.
+
+[env]
+MACHINE_HOST = "styx.zinn.tech"
+MACHINE_USER = "root"
+MACHINE_FILES = "{{config_root}}/files"
+# Pinned upstream commit of alsmith/multicast-relay (master as of 2023-10-30).
+# Stored in /data/multicast-relay/ on styx; bump by hand and run multicast-relay:config.
+MULTICAST_RELAY_REF = "461d1c97f3aaf0ab9f8996e1a8f24c6b8204d6b4"
+
+[tasks.install]
+description = "Install every service on styx"
+run = [{ task = "multicast-relay:install" }]
+
+[tasks.config]
+description = "Push every service's config to styx"
+run = [{ task = "multicast-relay:config" }]
+
+[tasks.restart]
+description = "Restart every service on styx"
+run = [{ task = "multicast-relay:restart" }]
+
+[tasks.status]
+description = "Show every service's status on styx"
+quiet = true
+run = [{ task = "multicast-relay:status" }]
+
+[tasks."multicast-relay:restart"]
+description = "Restart multicast-relay"
+run = 'ssh "$MACHINE_USER@$MACHINE_HOST" systemctl restart multicast-relay'
