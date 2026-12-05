@@ -32,6 +32,12 @@ run = [
 description = "Update AdGuardHome on every AdGuard machine, one host at a time"
 run = [{ task = "//apollo:adguard:update" }, { task = "//artemis:adguard:update" }]
 
+[tasks.status-all]
+description = "Show the status of every service on every machine"
+# Read-only, so hosts run in parallel; --continue-on-error so one failing host
+# doesn't stop the others from reporting.
+run = "mise run --continue-on-error '//...:status'"
+
 [tasks."packages:update-all"]
 description = "Upgrade OS packages on every machine"
 run = [{ task = "//...:packages:update" }]
