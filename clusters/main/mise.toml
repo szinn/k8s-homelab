@@ -1,0 +1,18 @@
+# Merged on top of the root mise config when run via `main run <task>`
+# (bin/main = mise -C clusters/main "$@").
+# Paths point at the current kubernetes/main/ tree until the cluster moves here.
+
+[env]
+CLUSTER        = "main"           # kube context + talosctl --force-context-name
+CLUSTER_SECRETS = "cluster-main"   # 1Password item in the Kubernetes vault
+CLUSTER_DIR    = "{{config_root}}" # used for nested `mise -C` calls
+TALOS_DIR      = "{{env.REPO_ROOT}}/kubernetes/main/talos"
+BOOTSTRAP_DIR  = "{{env.REPO_ROOT}}/kubernetes/main/bootstrap"
+KUBERNETES_DIR = "{{env.REPO_ROOT}}/kubernetes/main"
+KUBECONFIG     = "{{env.REPO_ROOT}}/kubernetes/main/kubeconfig"
+TALOSCONFIG    = "{{env.REPO_ROOT}}/kubernetes/main/talosconfig"
+DBBACKUP       = "{{env.HOME}}/Ragnar/k8s/main/backup/dbms"
+
+# Settings the shared tasks branch on (staging sets different values)
+TALOS_RESET_EXTRA_LABELS = "u-local-hostpath"
+BOOTSTRAP_CRDS_FILTER    = "true" # yq CRD-only + --force-conflicts

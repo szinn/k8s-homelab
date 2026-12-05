@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run mise with the main cluster environment from clusters/main/mise.toml,
+# e.g. `main run <task>` or `main tasks ls`. With no arguments, list the tasks.
+set -euo pipefail
+
+dir="${REPO_ROOT:?not set; run via mise}/clusters/main"
+(($#)) || set -- tasks ls
+exec mise -C "$dir" "$@"

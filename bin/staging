@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run mise with the staging cluster environment from clusters/staging/mise.toml,
+# e.g. `staging run <task>` or `staging tasks ls`. With no arguments, list the tasks.
+set -euo pipefail
+
+dir="${REPO_ROOT:?not set; run via mise}/clusters/staging"
+(($#)) || set -- tasks ls
+exec mise -C "$dir" "$@"
