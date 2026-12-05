@@ -68,6 +68,12 @@
       matchPackageNames: ["/tensorchord/cloudnative-vectorchord/"],
     },
     {
+      description: "Immich DB backup must match the Postgres 18 server major",
+      matchDatasources: ["docker"],
+      allowedVersions: "<19",
+      matchPackageNames: ["docker.io/prodrigestivill/postgres-backup-local"],
+    },
+    {
       description: "Wiki.js 3 is PostgreSQL-only; stay on 2.x while on SQLite",
       matchDatasources: ["docker"],
       allowedVersions: "<3",
