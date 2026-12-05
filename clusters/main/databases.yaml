@@ -1,0 +1,39 @@
+---
+# Databases `main run db:restore <name>` can restore, keyed by database name
+# (the dump is $DB_BACKUP_DIR/last/<name>-latest.sql.gz).
+#   cluster: <namespace>/<CNPG cluster> holding the database
+#   app:     what to stop during the restore (omit when nothing connects)
+#   sed:     optional sed expression applied to the dump
+bookboss:
+  cluster: dbms/postgres-19
+  app:
+    namespace: media
+    kustomization: bookboss
+    helmrelease: bookboss
+    workloads: [deployment/bookboss]
+bookboss_dev:
+  cluster: dbms/postgres-19
+issueboss:
+  cluster: dbms/postgres-19
+  app:
+    namespace: self-hosted
+    kustomization: issueboss
+    helmrelease: issueboss
+    workloads: [deployment/issueboss]
+wikijs:
+  cluster: dbms/postgres-19
+  app:
+    namespace: self-hosted
+    kustomization: wikijs
+    helmrelease: wikijs
+    workloads: [statefulset/wikijs]
+immich:
+  cluster: media/immich
+  app:
+    namespace: media
+    kustomization: immich
+    helmrelease: immich
+    workloads: [deployment/immich-server]
+  # From the old Taskfile restore; re-check whether it's still needed now that
+  # the restore runs as the superuser inside the pod.
+  sed: "s/SELECT pg_catalog.set_config('search_path', '', false);/SELECT pg_catalog.set_config('search_path', 'public, pg_catalog', true);/g"

@@ -11,6 +11,8 @@ BOOTSTRAP_DIR = "{{env.REPO_ROOT}}/kubernetes/main/bootstrap"
 KUBERNETES_DIR = "{{env.REPO_ROOT}}/kubernetes/main"
 KUBECONFIG = "{{env.REPO_ROOT}}/kubernetes/main/kubeconfig"
 TALOSCONFIG = "{{env.REPO_ROOT}}/kubernetes/main/talosconfig"
+DB_MANIFEST = "{{config_root}}/databases.yaml"                # databases db:restore knows
+DB_BACKUP_DIR = "/mnt/atlas/k8s/main/backup/dbms"             # dump folder on DB_BACKUP_HOST
 DBBACKUP = "{{env.HOME}}/Ragnar/k8s/main/backup/dbms"
 
 # Settings the shared tasks branch on (staging sets different values)

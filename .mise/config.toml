@@ -4,6 +4,8 @@ _.file = "{{config_root}}/.mise/env.sops.json"
 
 REPO_ROOT = "{{config_root}}"
 DBBACKUP = "{{env.HOME}}/Ragnar/k8s/main/backup/dbms"
+# db:restore reads dumps over SSH, so no Ragnar mount is needed
+DB_BACKUP_HOST = "root@ragnar.zinn.tech"
 MINIJINJA_CONFIG_FILE = "{{config_root}}/.minijinja.toml"
 
 # Taskfile
