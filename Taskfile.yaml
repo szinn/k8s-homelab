@@ -14,11 +14,8 @@ env:
   SCRIPTS_DIR: "{{.ROOT_DIR}}/scripts"
 
 includes:
-  flux: .taskfiles/Flux
   kubernetes: .taskfiles/Kubernetes
   postgres: .taskfiles/Postgres
-  pre-commit: .taskfiles/Pre-commit
-  sops: .taskfiles/Sops
 
 tasks:
   default:

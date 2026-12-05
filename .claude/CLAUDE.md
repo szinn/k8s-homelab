@@ -40,7 +40,7 @@ A new app has to be added to its namespace's `kustomization.yaml` `resources:`, 
 | Task                    | Command                                                       |
 | ----------------------- | ------------------------------------------------------------- |
 | Validate                | `task kubernetes:kubeconform cluster=<main\|staging>`         |
-| Force sync              | `task flux:sync cluster=<main\|staging>`                      |
+| Force sync              | `<main\|staging> run flux:sync`                               |
 | Talos/bootstrap recipes | `just <main\|staging> <recipe>` (sets KUBECONFIG/TALOSCONFIG) |
 | kubectl/flux            | pass `--context main` or `--context staging`                  |
 

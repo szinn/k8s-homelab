@@ -1,0 +1,38 @@
+# Flux tasks for one cluster: run them through the wrappers (`staging run flux:sync`),
+# which set CLUSTER and KUBECONFIG. --context "$CLUSTER" is passed as well, so a task
+# can never act on a different cluster than the one named.
+
+["flux:sync"]
+description = "Pull Git and apply the whole cluster now (reconcile flux-system with its source)"
+run = '''
+: "${CLUSTER:?run via main or staging}"
+flux --context "$CLUSTER" reconcile kustomization flux-system --namespace flux-system --with-source
+'''
+
+["flux:suspend-all"]
+description = "Suspend every HelmRelease or Kustomization in the cluster"
+usage = '''
+arg "<kind>" help="Kind to suspend" {
+  choices "hr" "ks"
+}
+'''
+run = '''
+: "${CLUSTER:?run via main or staging}"
+for ns in $(kubectl --context "$CLUSTER" get "$usage_kind" -A --no-headers -o custom-columns=NS:.metadata.namespace | sort -u); do
+  flux --context "$CLUSTER" suspend "$usage_kind" --all --namespace "$ns"
+done
+'''
+
+["flux:resume-all"]
+description = "Resume every HelmRelease or Kustomization in the cluster"
+usage = '''
+arg "<kind>" help="Kind to resume" {
+  choices "hr" "ks"
+}
+'''
+run = '''
+: "${CLUSTER:?run via main or staging}"
+for ns in $(kubectl --context "$CLUSTER" get "$usage_kind" -A --no-headers -o custom-columns=NS:.metadata.namespace | sort -u); do
+  flux --context "$CLUSTER" resume "$usage_kind" --all --namespace "$ns" --wait=false
+done
+'''

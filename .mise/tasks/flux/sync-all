@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#MISE description="Ask every object of one kind to reconcile now (es: refresh ExternalSecrets)"
+#USAGE arg "<kind>" help="Kind to sync" {
+#USAGE   choices "hr" "ks" "gitrepo" "ocirepo" "es"
+#USAGE }
+#USAGE flag "--force" help="hr only: force a Helm upgrade and reset failure counts"
+# Annotates each object with the field manager the flux CLI uses, so
+# kustomize-controller's server-side apply doesn't strip the annotation.
+# One timestamp for every annotation: helm-controller only forces when
+# forceAt equals requestedAt.
+set -euo pipefail
+
+: "${CLUSTER:?run via main or staging}"
+kind="${usage_kind:?}"
+now="$(date +%s)"
+
+if [[ "$kind" == "es" ]]; then
+  annotations="force-sync=$now"
+else
+  annotations="reconcile.fluxcd.io/requestedAt=$now"
+fi
+if [[ "${usage_force:-false}" == "true" ]]; then
+  [[ "$kind" == "hr" ]] || { echo "--force only applies to hr" >&2; exit 1; }
+  annotations+=" reconcile.fluxcd.io/forceAt=$now reconcile.fluxcd.io/resetAt=$now"
+fi
+export CLUSTER kind annotations
+
+# shellcheck disable=SC2016 # expanded by the inner bash
+kubectl --context "$CLUSTER" get "$kind" -A --no-headers \
+  -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name |
+  xargs -P4 -n2 bash -c '
+    read -ra a <<<"$annotations"
+    kubectl --context "$CLUSTER" -n "$0" annotate "$kind" "$1" \
+      --field-manager=flux-client-side-apply --overwrite "${a[@]}" >/dev/null &&
+      echo "$0/$1"
+  '
