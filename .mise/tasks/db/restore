@@ -53,12 +53,12 @@ on_exit() {
   local rc=$?
   if ((rc != 0)) && [[ "$stage" == "down" ]]; then
     echo >&2
-    echo "Restore of $db failed; $app_ns/$hr is still suspended and scaled to 0." >&2
+    echo "Restore of $db failed; $app_ns/$ks is still suspended and its workloads scaled to 0." >&2
     echo "Rerun the restore, or bring the app back with:" >&2
     for w in "${workloads[@]}"; do
       echo "  kubectl --context $CLUSTER scale -n $app_ns $w --replicas=${replicas[$w]:-1}" >&2
     done
-    echo "  flux --context $CLUSTER resume helmrelease -n $app_ns $hr" >&2
+    [[ -n "$hr" ]] && echo "  flux --context $CLUSTER resume helmrelease -n $app_ns $hr" >&2
     echo "  flux --context $CLUSTER resume kustomization -n $app_ns $ks" >&2
   fi
 }
@@ -66,8 +66,20 @@ trap on_exit EXIT
 
 if [[ -n "$app_ns" ]]; then
   stage="down"
+  # Right after a rebuild the HelmRelease and workloads may not exist yet (Flux
+  # is still waiting on the database): skip them, the suspended Kustomization
+  # keeps them from appearing mid-restore.
   fx suspend kustomization -n "$app_ns" "$ks"
-  fx suspend helmrelease -n "$app_ns" "$hr"
+  if k get -n "$app_ns" "helmrelease/$hr" >/dev/null 2>&1; then
+    fx suspend helmrelease -n "$app_ns" "$hr"
+  else
+    hr=""
+  fi
+  present=()
+  for w in "${workloads[@]}"; do
+    k get -n "$app_ns" "$w" >/dev/null 2>&1 && present+=("$w")
+  done
+  workloads=("${present[@]}")
   for w in "${workloads[@]}"; do
     replicas[$w]="$(k get -n "$app_ns" "$w" -o jsonpath='{.spec.replicas}')"
     selector="$(k get -n "$app_ns" "$w" -o json |
@@ -89,7 +101,7 @@ if [[ -n "$app_ns" ]]; then
   for w in "${workloads[@]}"; do
     k scale -n "$app_ns" "$w" --replicas="${replicas[$w]:-1}"
   done
-  fx resume helmrelease -n "$app_ns" "$hr"
+  [[ -n "$hr" ]] && fx resume helmrelease -n "$app_ns" "$hr"
   fx resume kustomization -n "$app_ns" "$ks"
   stage="up"
 fi
