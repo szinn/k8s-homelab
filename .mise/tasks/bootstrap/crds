@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Apply the CRDs from the bootstrap helmfile"
+# With BOOTSTRAP_CRDS_FILTER=true (main) only CustomResourceDefinitions are applied,
+# with --force-conflicts; otherwise (staging) the whole template output is applied.
+set -euo pipefail
+: "${CLUSTER:?run via main or staging}" "${BOOTSTRAP_DIR:?}"
+
+render() { helmfile -f "$BOOTSTRAP_DIR/helmfile.d/crds.yaml" template -q; }
+if [[ "${BOOTSTRAP_CRDS_FILTER:-false}" == "true" ]]; then
+  render | yq ea -e 'select(.kind == "CustomResourceDefinition")' |
+    kubectl --context "$CLUSTER" apply --server-side --field-manager bootstrap --force-conflicts -f -
+else
+  render | kubectl --context "$CLUSTER" apply --server-side -f -
+fi

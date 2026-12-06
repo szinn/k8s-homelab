@@ -1,0 +1,11 @@
+# Staging's hooks, run by the shared bootstrap tasks when present (main has none).
+
+["cluster:pre-rebuild"]
+description = "Recreate the staging VMs (runs at the start of rebuild)"
+hide = true
+run = [{ task = "proxmox:reset" }]
+
+["cluster:post-talos"]
+description = "Eject the Talos ISO so the nodes boot from disk (runs after bootstrap:talos)"
+hide = true
+run = [{ task = "proxmox:unmount-cdrom" }]

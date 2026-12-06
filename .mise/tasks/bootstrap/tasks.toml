@@ -1,0 +1,40 @@
+# Bootstrap steps, shared by both clusters. `bootstrap` runs them in order;
+# `rebuild` runs the cluster:pre-rebuild hook (staging: proxmox:reset) first.
+
+[bootstrap]
+description = "Bootstrap the cluster: install Talos, bootstrap etcd, then the base apps"
+run = [
+  { task = "bootstrap:talos" },
+  { task = "talos:bootstrap" },
+  { task = "talos:fetch-kubeconfig", args = ["--node-endpoint"] },
+  { task = "bootstrap:wait" },
+  { task = "bootstrap:namespaces" },
+  { task = "bootstrap:resources" },
+  { task = "bootstrap:crds" },
+  { task = "bootstrap:apps" },
+  { task = "talos:fetch-kubeconfig" },
+]
+
+[rebuild]
+description = "Rebuild the cluster from scratch (staging: recreates the VMs first)"
+run = '''
+: "${CLUSTER_DIR:?run via main or staging}"
+if mise -C "$CLUSTER_DIR" tasks info cluster:pre-rebuild >/dev/null 2>&1; then
+  mise -C "$CLUSTER_DIR" run cluster:pre-rebuild
+fi
+mise -C "$CLUSTER_DIR" run bootstrap
+'''
+
+["bootstrap:resources"]
+description = "Apply the bootstrap resources (1Password Connect secrets, wildcard TLS)"
+run = '''
+: "${CLUSTER:?run via main or staging}" "${BOOTSTRAP_DIR:?}"
+minijinja-cli "$BOOTSTRAP_DIR/resources.yaml.j2" | op inject | kubectl --context "$CLUSTER" apply --server-side -f -
+'''
+
+["bootstrap:apps"]
+description = "Install the bootstrap apps with helmfile (Cilium, CoreDNS, ..., Flux)"
+run = '''
+: "${CLUSTER:?run via main or staging}" "${BOOTSTRAP_DIR:?}"
+helmfile -f "$BOOTSTRAP_DIR/helmfile.d/apps.yaml" --kube-context "$CLUSTER" sync --hide-notes
+'''

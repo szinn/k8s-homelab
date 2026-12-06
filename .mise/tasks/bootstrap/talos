@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#MISE description="Install Talos on every node still in maintenance mode, then run the cluster:post-talos hook"
+set -euo pipefail
+# shellcheck source=../talos/lib.sh
+source "$(dirname "$0")/../talos/lib.sh"
+
+while read -r node; do
+  config="$(render_config "$node")"
+  if out="$(tctl -n "$node" apply-config --insecure -f /dev/stdin <<<"$config" 2>&1)"; then
+    echo "$node: config applied, installing"
+  elif [[ "$out" == *"certificate required"* ]]; then
+    echo "$node: already configured, skipping"
+  else
+    echo "$node: apply failed: $out" >&2
+    exit 1
+  fi
+done < <(all_nodes)
+
+# Staging ejects the Talos ISO here so the nodes boot from disk after installing.
+if mise -C "${CLUSTER_DIR:?}" tasks info cluster:post-talos >/dev/null 2>&1; then
+  mise -C "$CLUSTER_DIR" run cluster:post-talos
+fi

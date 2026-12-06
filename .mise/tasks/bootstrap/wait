@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="Wait until every node has registered with Kubernetes (NotReady is fine: no CNI yet)"
+#USAGE flag "--timeout <seconds>" default="900" help="Give up after this many seconds"
+set -euo pipefail
+: "${CLUSTER:?run via main or staging}" "${TALOS_DIR:?}"
+
+expected=0
+for f in "$TALOS_DIR"/nodes/*/*.yaml.j2; do [[ -f "$f" ]] && expected=$((expected + 1)); done
+deadline=$((SECONDS + ${usage_timeout:-900}))
+until (( "$(kubectl --context "$CLUSTER" get nodes --no-headers 2>/dev/null | wc -l)" >= expected )); do
+  if ((SECONDS >= deadline)); then
+    echo "Only $(kubectl --context "$CLUSTER" get nodes --no-headers 2>/dev/null | wc -l) of $expected nodes registered after ${usage_timeout:-900}s" >&2
+    exit 1
+  fi
+  echo "Waiting for $expected nodes to register..."
+  sleep 5
+done
+kubectl --context "$CLUSTER" get nodes

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Create a namespace for every folder in KUBERNETES_DIR/apps"
+set -euo pipefail
+: "${CLUSTER:?run via main or staging}" "${KUBERNETES_DIR:?}"
+
+for dir in "$KUBERNETES_DIR"/apps/*/; do
+  ns="$(basename "$dir")"
+  kubectl --context "$CLUSTER" create namespace "$ns" --dry-run=client -o yaml |
+    kubectl --context "$CLUSTER" apply --server-side -f -
+done
