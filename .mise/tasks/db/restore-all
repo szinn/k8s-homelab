@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
-#MISE description="Restore every database in the cluster's databases.yaml, one at a time"
-# Runs db:restore for each entry in turn. A failed restore doesn't stop the rest
-# (that app stays down, as db:restore leaves it); the failures are listed at the end.
+#MISE description="Restore every database listed in the apps' database-restore.yaml files, one at a time"
+# Runs db:restore for each database of each installed app. Apps whose install.yaml
+# isn't in their namespace's kustomization.yaml are skipped. A failed restore
+# doesn't stop the rest (that app stays down, as db:restore leaves it); the
+# failures are listed at the end.
 set -euo pipefail
-: "${CLUSTER_DIR:?run via main or staging}" "${DB_MANIFEST:?}"
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+: "${CLUSTER_DIR:?run via main or staging}"
 
 failed=()
-while read -r db; do
+while IFS=$'\t' read -r db file; do
+  if ! app_enabled "$file"; then
+    echo "=== $db: skipped, its app isn't installed"
+    continue
+  fi
   echo "=== $db"
   mise -C "$CLUSTER_DIR" run db:restore "$db" || failed+=("$db")
-done < <(yq 'keys | .[]' "$DB_MANIFEST")
+done < <(db_index)
 
 if ((${#failed[@]})); then
   echo "Failed: ${failed[*]} (rerun with db:restore <name>)" >&2
   exit 1
 fi
-echo "All databases restored"
+echo "Done"

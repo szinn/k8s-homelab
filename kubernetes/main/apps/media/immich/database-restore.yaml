@@ -1,0 +1,9 @@
+---
+# Read by db:restore and db:restore-all (see .mise/tasks/db/lib.sh); not applied by Flux.
+databases:
+  - name: immich
+    cluster: media/immich
+    # From the old Taskfile restore; re-check whether it's still needed now that
+    # the restore runs as the superuser inside the pod.
+    sed: "s/SELECT pg_catalog.set_config('search_path', '', false);/SELECT pg_catalog.set_config('search_path', 'public, pg_catalog', true);/g"
+workloads: [deployment/immich-server]

@@ -1,0 +1,9 @@
+---
+# Read by db:restore and db:restore-all (see .mise/tasks/db/lib.sh); not applied by Flux.
+databases:
+  - name: bookboss
+    cluster: dbms/postgres-19
+  - name: bookboss_dev
+    cluster: dbms/postgres-19
+    stop: false # development database: nothing in the cluster connects to it
+workloads: [deployment/bookboss]

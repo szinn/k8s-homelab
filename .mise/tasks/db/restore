@@ -1,31 +1,48 @@
 #!/usr/bin/env bash
 #MISE description="Drop and restore a database from its latest dump on Ragnar"
-#USAGE arg "<database>" help="Database name, as listed in the cluster's databases.yaml"
+#USAGE arg "<database>" help="Database name, as listed in an app's database-restore.yaml"
 # Streams DB_BACKUP_DIR/last/<db>-latest.sql.gz from DB_BACKUP_HOST over SSH into
 # psql on the CNPG primary pod, as the cluster's postgres superuser. The dumps are
 # `pg_dump -C -c`, so they drop and recreate the database. The app is stopped first
 # (Flux suspended, workloads scaled to 0) because DROP DATABASE fails with clients
 # connected, and is brought back afterwards. If the restore fails, the app is left
 # down so it can't start against a half-restored database; rerun the task.
+# The database's settings come from the database-restore.yaml that lists it (see lib.sh).
 # shellcheck disable=SC2029 # paths are meant to expand locally before ssh sends them
 set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
 
-: "${CLUSTER:?run via main or staging}" "${DB_MANIFEST:?}" "${DB_BACKUP_HOST:?}" "${DB_BACKUP_DIR:?}"
+: "${CLUSTER:?run via main or staging}" "${DB_BACKUP_HOST:?}" "${DB_BACKUP_DIR:?}"
 db="${usage_database:?}"
 
 k() { kubectl --context "$CLUSTER" "$@"; }
 fx() { flux --context "$CLUSTER" "$@"; }
-field() { yq ".[\"$db\"].$1 // \"\"" "$DB_MANIFEST"; }
 
-if [[ "$(yq "has(\"$db\")" "$DB_MANIFEST")" != "true" ]]; then
-  echo "$db isn't in $DB_MANIFEST (known: $(yq 'keys | join(", ")' "$DB_MANIFEST"))" >&2
+index="$(db_index)"
+file="$(awk -F'\t' -v db="$db" '$1 == db { print $2; exit }' <<<"$index")"
+if [[ -z "$file" ]]; then
+  echo "no database-restore.yaml under $KUBERNETES_DIR/apps lists $db (known: $(cut -f1 <<<"$index" | paste -sd' ' -))" >&2
   exit 1
 fi
-cluster="$(field cluster)"
+if ! app_enabled "$file"; then
+  echo "$db: its app isn't installed (${file%/*}/install.yaml isn't in the namespace's kustomization.yaml)" >&2
+  exit 1
+fi
+app="$(basename "$(dirname "$file")")"
+export DB="$db" APP="$app"
+dbf() { yq "(.databases[] | select(.name == env(DB)) | .$1) // \"\"" "$file"; }
+cluster="$(dbf cluster)"
 cns="${cluster%/*}" cname="${cluster#*/}"
-app_ns="$(field app.namespace)" ks="$(field app.kustomization)" hr="$(field app.helmrelease)"
-mapfile -t workloads < <(yq ".[\"$db\"].app.workloads // [] | .[]" "$DB_MANIFEST")
-sed_expr="$(field sed)"
+sed_expr="$(dbf sed)"
+app_ns="" ks="" hr="" workloads=()
+# Not dbf: yq's // treats false as missing.
+if [[ "$(yq '.databases[] | select(.name == env(DB)) | .stop == false' "$file")" != "true" ]]; then
+  app_ns="$(basename "$(dirname "$(dirname "$file")")")"
+  ks="$(yq '.kustomization // env(APP)' "$file")"
+  hr="$(yq '.helmrelease // env(APP)' "$file")"
+  mapfile -t workloads < <(yq '.workloads // [] | .[]' "$file")
+fi
 
 dump="$(ssh "$DB_BACKUP_HOST" readlink -e "$DB_BACKUP_DIR/last/$db-latest.sql.gz")" || {
   echo "no dump $DB_BACKUP_DIR/last/$db-latest.sql.gz on $DB_BACKUP_HOST" >&2

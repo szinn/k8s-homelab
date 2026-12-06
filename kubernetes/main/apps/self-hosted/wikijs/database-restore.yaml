@@ -1,0 +1,6 @@
+---
+# Read by db:restore and db:restore-all (see .mise/tasks/db/lib.sh); not applied by Flux.
+databases:
+  - name: wikijs
+    cluster: dbms/postgres-19
+workloads: [statefulset/wikijs]
