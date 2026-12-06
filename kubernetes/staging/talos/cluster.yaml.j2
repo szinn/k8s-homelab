@@ -1,11 +1,10 @@
+# Every staging node. Role- and node-specific settings come from
+# controlplane.yaml.j2 and nodes/<role>/<node>.yaml.j2, patched on top.
 ---
 version: v1alpha1
 machine:
   ca:
     crt: op://Kubernetes/cluster-staging/MACHINE_CA_CRT
-    {% if ENV.IS_CONTROLPLANE %}
-    key: op://Kubernetes/cluster-staging/MACHINE_CA_KEY
-    {% endif %}
   features:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
@@ -14,28 +13,10 @@ machine:
 cluster:
   ca:
     crt: op://Kubernetes/cluster-staging/CLUSTER_CA_CRT
-    {% if ENV.IS_CONTROLPLANE %}
-    key: op://Kubernetes/cluster-staging/CLUSTER_CA_KEY
-    {% endif %}
   clusterName: staging
   controlPlane:
     endpoint: https://staging.zinn.tech:6443
   token: op://Kubernetes/cluster-staging/CLUSTER_TOKEN
-  {% if ENV.IS_CONTROLPLANE %}
-  aggregatorCA:
-    crt: op://Kubernetes/cluster-staging/CLUSTER_AGGREGATORCA_CRT
-    key: op://Kubernetes/cluster-staging/CLUSTER_AGGREGATORCA_KEY
-  etcd:
-    advertisedSubnets:
-      - 10.12.0.0/16
-    ca:
-      crt: op://Kubernetes/cluster-staging/CLUSTER_ETCD_CA_CRT
-      key: op://Kubernetes/cluster-staging/CLUSTER_ETCD_CA_KEY
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
-  serviceAccount:
-    key: op://Kubernetes/cluster-staging/CLUSTER_SERVICEACCOUNT_KEY
-  {% endif %}
 ---
 apiVersion: v1alpha1
 kind: TimeSyncConfig
@@ -165,9 +146,6 @@ nodeIP:
 labels:
   node.kubernetes.io/gpu: "true"
   topology.kubernetes.io/region: staging
-{% if ENV.IS_CONTROLPLANE %}
-  node-role.kubernetes.io/control-plane: ""
-{% endif %}
 ---
 apiVersion: v1alpha1
 kind: KubeletConfig
@@ -196,100 +174,3 @@ serviceSubnets:
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
-{% if ENV.IS_CONTROLPLANE %}
----
-apiVersion: v1alpha1
-kind: KubeAPIServerConfig
-certExtraSANs:
-  - staging.zinn.tech
-extraArgs:
-  enable-aggregator-routing: "true"
-  feature-gates: HPAScaleToZero=true
-image: registry.k8s.io/kube-apiserver:v1.37.3
----
-apiVersion: v1alpha1
-kind: KubeAuditPolicyConfig
-configuration:
-  apiVersion: audit.k8s.io/v1
-  kind: Policy
-  rules:
-    - level: Metadata
----
-apiVersion: v1alpha1
-kind: KubeAuthenticationConfig
-configuration:
-  anonymous:
-    conditions:
-      - path: /livez
-      - path: /readyz
-      - path: /healthz
-    enabled: true
-  jwt: []
----
-apiVersion: v1alpha1
-kind: KubeAuthorizerConfig
-name: node
-type: Node
----
-apiVersion: v1alpha1
-kind: KubeAuthorizerConfig
-name: rbac
-type: RBAC
----
-apiVersion: v1alpha1
-kind: KubeControllerManagerConfig
-extraArgs:
-  bind-address: 0.0.0.0
-  feature-gates: HPAScaleToZero=true
-image: registry.k8s.io/kube-controller-manager:v1.37.3
----
-apiVersion: v1alpha1
-kind: KubeCoreDNSConfig
-enabled: false
----
-apiVersion: v1alpha1
-kind: KubeEtcdEncryptionConfig
-config:
-  resources:
-    - providers:
-        - secretbox:
-            keys:
-              - name: key2
-                secret: op://Kubernetes/cluster-staging/CLUSTER_SECRETBOXENCRYPTIONSECRET
-        - identity: {}
-      resources:
-        - secrets
----
-apiVersion: v1alpha1
-kind: KubeProxyConfig
-enabled: false
-image: registry.k8s.io/kube-proxy:v1.37.3
----
-apiVersion: v1alpha1
-kind: KubeSchedulerConfig
-config:
-  profiles:
-    - schedulerName: default-scheduler
-      plugins:
-        score:
-          disabled:
-            - name: ImageLocality
-      pluginConfig:
-        - name: PodTopologySpread
-          args:
-            defaultingType: List
-            defaultConstraints:
-              - maxSkew: 1
-                topologyKey: kubernetes.io/hostname
-                whenUnsatisfiable: ScheduleAnyway
-extraArgs:
-  bind-address: 0.0.0.0
-image: registry.k8s.io/kube-scheduler:v1.37.3
----
-apiVersion: v1alpha1
-kind: KubeTalosAPIAccessConfig
-allowedRoles:
-  - os:admin
-allowedKubernetesNamespaces:
-  - system-upgrade
-{% endif %}
