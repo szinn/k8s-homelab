@@ -1,32 +1,8 @@
 #!/usr/bin/env bash
 #MISE description="Render a node's Talos machine config (contains secrets: don't save it in the repo)"
 #USAGE arg "<node>" help="Node name, as in $TALOS_DIR/nodes/<role>/<node>.yaml.j2"
-# The config is cluster.yaml.j2, patched with the role's file (controlplane.yaml.j2
-# or worker.yaml.j2) and then the node's file. The role is the folder the node's
-# file is in. Each file goes through minijinja (env available as ENV.*) and then
-# `op inject`, which resolves the op:// secret references.
 set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
 
-: "${CLUSTER:?run via main or staging}" "${TALOS_DIR:?}"
-node="${usage_node:?}"
-
-role=""
-for r in controlplane worker; do
-  [[ -f "$TALOS_DIR/nodes/$r/$node.yaml.j2" ]] && role="$r"
-done
-if [[ -z "$role" ]]; then
-  echo "no $TALOS_DIR/nodes/{controlplane,worker}/$node.yaml.j2" >&2
-  exit 1
-fi
-
-template() { minijinja-cli "$1" | op inject; }
-
-# The node file pins the installer image by schematic ID, which the image
-# factory derives from schematic.yaml.
-SCHEMATIC="$(template "$TALOS_DIR/schematic.yaml" |
-  curl -fsS -X POST --data-binary @- https://factory.talos.dev/schematics | jq -r .id)"
-export SCHEMATIC
-
-talosctl machineconfig patch <(template "$TALOS_DIR/cluster.yaml.j2") \
-  -p @<(template "$TALOS_DIR/$role.yaml.j2") \
-  -p @<(template "$TALOS_DIR/nodes/$role/$node.yaml.j2")
+render_config "${usage_node:?}"

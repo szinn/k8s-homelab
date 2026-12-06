@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#MISE description="Render and apply every node's config, control planes first"
+#USAGE flag "--insecure" help="The nodes are in maintenance mode (first install)"
+#USAGE flag "--mode <mode>" default="auto" help="How to apply" {
+#USAGE   choices "auto" "no-reboot" "reboot" "staged" "try"
+#USAGE }
+#USAGE flag "--dry-run" help="Show what would change without applying"
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+args=(--mode "${usage_mode:-auto}")
+[[ "${usage_insecure:-false}" == "true" ]] && args+=(--insecure)
+[[ "${usage_dry_run:-false}" == "true" ]] && args+=(--dry-run)
+
+while read -r node; do
+  config="$(render_config "$node")"
+  echo "$node: applying config (${args[*]})"
+  tctl -n "$node" apply-config "${args[@]}" -f /dev/stdin <<<"$config"
+done < <(all_nodes)

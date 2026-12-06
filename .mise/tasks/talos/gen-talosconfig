@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+#MISE description="Issue a new admin certificate, write TALOSCONFIG and store both in 1Password"
+# Signs a 10-year admin certificate with the machine CA, saves it as ADMIN_CRT and
+# ADMIN_KEY in the cluster's 1Password item, renders talosconfig.j2 to TALOSCONFIG,
+# and saves that as the item's talosconfig field.
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+: "${CLUSTER_SECRETS:?}"
+
+item="op://Kubernetes/$CLUSTER_SECRETS"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+(
+  cd "$work"
+  op read "$item/MACHINE_CA_CRT" | base64 -d >ca.crt
+  op read "$item/MACHINE_CA_KEY" | base64 -d >ca.key
+  talosctl gen key --name admin
+  talosctl gen csr --key admin.key --ip 127.0.0.1
+  talosctl gen crt --ca ca --csr admin.csr --name admin --hours 87600
+)
+op item edit --vault Kubernetes "$CLUSTER_SECRETS" \
+  "ADMIN_CRT[text]=$(base64 <"$work/admin.crt" | tr -d '\n')" \
+  "ADMIN_KEY[text]=$(base64 <"$work/admin.key" | tr -d '\n')" >/dev/null
+
+template "$TALOS_DIR/talosconfig.j2" >"$work/talosconfig"
+mv "$work/talosconfig" "$TALOSCONFIG"
+op item edit --vault Kubernetes "$CLUSTER_SECRETS" "talosconfig[text]=$(cat "$TALOSCONFIG")" >/dev/null
+echo "Wrote $TALOSCONFIG and updated $CLUSTER_SECRETS in 1Password"

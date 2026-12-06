@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Upgrade a node to the installer image in its rendered config"
+#USAGE arg "<node>" help="Node name"
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+node="${usage_node:?}"
+image="$(render_config "$node" | yq -e 'select(.kind == "UnattendedInstallConfig") | .installer.image')"
+echo "$node: upgrading to $image"
+tctl -n "$node" upgrade --image "$image" --reboot-mode powercycle --timeout 10m

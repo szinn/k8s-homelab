@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+#MISE description="Reset a node: wipe it back to maintenance mode"
+#USAGE arg "<node>" help="Node name"
+#USAGE flag "--no-reboot" help="Power off after the reset instead of rebooting"
+# With TALOS_RESET_EXTRA_LABELS empty (staging), Talos wipes every system partition.
+# When it's set (main: u-local-hostpath), only STATE, EPHEMERAL and those labels
+# are wiped. User disks (Ceph, Miroir) are never wiped here.
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+node="${usage_node:?}"
+args=(--graceful=false)
+[[ "${usage_no_reboot:-false}" == "true" ]] || args+=(--reboot)
+if [[ -n "${TALOS_RESET_EXTRA_LABELS:-}" ]]; then
+  for label in STATE EPHEMERAL $TALOS_RESET_EXTRA_LABELS; do
+    args+=(--system-labels-to-wipe "$label")
+  done
+fi
+echo "$node: resetting (${args[*]})"
+tctl -n "$node" reset "${args[@]}"

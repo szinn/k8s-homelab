@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Reset every node back to maintenance mode"
+#USAGE flag "--no-reboot" help="Power off after the reset instead of rebooting"
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+flags=()
+[[ "${usage_no_reboot:-false}" == "true" ]] && flags+=(--no-reboot)
+while read -r node; do
+  mise -C "${CLUSTER_DIR:?}" run talos:reset-node "${flags[@]}" "$node"
+done < <(all_nodes)

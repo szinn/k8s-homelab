@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Upgrade Kubernetes on the cluster"
+#USAGE arg "<version>" help="Kubernetes version, e.g. 1.37.3"
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+tctl -n "$(first_controlplane)" upgrade-k8s --to "${usage_version:?}"
