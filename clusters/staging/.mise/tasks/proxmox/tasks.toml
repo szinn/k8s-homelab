@@ -1,0 +1,7 @@
+["proxmox:reset"]
+description = "Destroy, recreate and wait for the staging VMs"
+run = [
+  { task = "proxmox:destroy" },
+  { task = "proxmox:create" },
+  { task = "proxmox:wait" },
+]

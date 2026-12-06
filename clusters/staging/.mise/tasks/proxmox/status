@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Show each staging VM's state and whether its Talos API answers"
+#MISE quiet=true
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+for i in "${!vm_ns[@]}"; do
+  id="$(vmid "${vm_ns[$i]}")" ip="${vm_ips[$i]}"
+  talos="down"; talos_up "$ip" && talos="up"
+  echo "stage-${vm_ns[$i]} ($id, $ip): $(vm_state "$id"); talos api $talos"
+done

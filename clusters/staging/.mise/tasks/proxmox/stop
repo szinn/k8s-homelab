@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#MISE description="Shut down the staging VMs (ACPI shutdown, hard stop after 2 minutes)"
+#MISE alias="stop"
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+# In parallel: each VM gets up to 120s to shut down cleanly before --forceStop.
+pids=()
+for n in "${vm_ns[@]}"; do
+  id="$(vmid "$n")"
+  if [[ "$(vm_state "$id")" != "running" ]]; then
+    echo "$id: not running"
+    continue
+  fi
+  echo "$id: shutting down"
+  pve qm shutdown "$id" --timeout 120 --forceStop 1 &
+  pids+=("$!")
+done
+status=0
+for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+exit "$status"

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="Start the staging VMs"
+#MISE alias="start"
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+for n in "${vm_ns[@]}"; do
+  id="$(vmid "$n")"
+  case "$(vm_state "$id")" in
+    running) echo "$id: already running" ;;
+    missing) echo "$id: doesn't exist (run proxmox:create)" >&2; exit 1 ;;
+    *) echo "$id: starting"; pve qm start "$id" ;;
+  esac
+done

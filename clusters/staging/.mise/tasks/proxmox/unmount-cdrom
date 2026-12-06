@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="Eject the Talos ISO from the staging VMs"
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+for n in "${vm_ns[@]}"; do
+  id="$(vmid "$n")"
+  if [[ "$(vm_state "$id")" == "missing" ]]; then
+    echo "$id: doesn't exist"
+    continue
+  fi
+  echo "$id: ejecting ISO"
+  pve qm set "$id" --ide0 none,media=cdrom
+done

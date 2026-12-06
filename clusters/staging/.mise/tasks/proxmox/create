@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+#MISE description="Create and start the staging VMs, booting the Talos ISO"
+# The ISO (local:iso/metal-amd64.iso on PROXMOX_HOST) is put there by hand.
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+iso="local:iso/metal-amd64.iso"
+pve "test -f \"\$(pvesm path $iso)\"" || { echo "$iso is missing on $PROXMOX_HOST" >&2; exit 1; }
+
+for i in "${!vm_ns[@]}"; do
+  n="${vm_ns[$i]}" mac="${vm_macs[$i]}"
+  id="$(vmid "$n")"
+  if [[ "$(vm_state "$id")" != "missing" ]]; then
+    echo "$id already exists (run proxmox:destroy first)" >&2
+    exit 1
+  fi
+  echo "$id: creating stage-$n ($mac)"
+  # Arguments are joined into one remote shell command, so the boot order's ';' is quoted.
+  pve qm create "$id" \
+    --name "stage-$n" --description "stage-$n" \
+    --ide0 "$iso,media=cdrom" \
+    --boot "'order=ide0;scsi0'" \
+    --memory 24576 --balloon 0 \
+    --sockets 1 --cores 8 --cpu host \
+    --scsihw virtio-scsi-pci \
+    --vga type=virtio,memory=32 \
+    --scsi0 local-lvm:50,backup=0 \
+    --scsi1 local-lvm:100,backup=0 \
+    --scsi2 local-lvm:100,backup=0 \
+    --net0 "model=virtio,bridge=vmbr0,macaddr=$mac,mtu=1500,firewall=0,tag=12" \
+    --start 1
+done
