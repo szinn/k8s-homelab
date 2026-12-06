@@ -20,7 +20,7 @@
     // namespaces
     "kubernetes": "Cluster",
     "kubernetes/main": "cluster",
-    "kubernetes/staging": "cluster",
+    "clusters/staging": "cluster",
     "actions-runner-system": "github",
     "cert-manager": "guard",
     "dbms": "database",

@@ -7,7 +7,7 @@ Flux reconciles Talos Kubernetes clusters from this repo. Git is the source of t
 Two independent clusters that share no code. Confirm which one a task targets before planning or editing.
 
 - **main**: `kubernetes/main/`
-- **staging**: `kubernetes/staging/` (Proxmox VMs; a subset of main's namespaces)
+- **staging**: `clusters/staging/` (Proxmox VMs; a subset of main's namespaces), with `kubernetes/`, `talos/` and `bootstrap/` inside
 
 ## Layout (per cluster)
 
@@ -37,12 +37,12 @@ A new app has to be added to its namespace's `kustomization.yaml` `resources:`, 
 
 ## Commands
 
-| Task                    | Command                                                       |
-| ----------------------- | ------------------------------------------------------------- |
-| Validate                | `<main\|staging> run k8s:kubeconform`                         |
-| Force sync              | `<main\|staging> run flux:sync`                               |
-| Talos/bootstrap recipes | `just <main\|staging> <recipe>` (sets KUBECONFIG/TALOSCONFIG) |
-| kubectl/flux            | pass `--context main` or `--context staging`                  |
+| Task            | Command                                                                       |
+| --------------- | ----------------------------------------------------------------------------- |
+| Validate        | `<main\|staging> run k8s:kubeconform`                                         |
+| Force sync      | `<main\|staging> run flux:sync`                                               |
+| Talos/bootstrap | staging: `staging run talos:<task>` / `bootstrap`; main: `just main <recipe>` |
+| kubectl/flux    | pass `--context main` or `--context staging`                                  |
 
 ## Insights
 

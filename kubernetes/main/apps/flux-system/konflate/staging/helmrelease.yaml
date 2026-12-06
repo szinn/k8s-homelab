@@ -19,7 +19,7 @@ spec:
   values:
     config:
       repo: github://szinn/k8s-homelab
-      clusterPath: kubernetes/staging
+      clusterPath: clusters/staging/kubernetes
       prFilterExpr: pr.labels.exists(l, l.name == "cluster/staging")
       statusChecks: true
       prComments: true

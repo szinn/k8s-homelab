@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/source.extensions.fluxcd.io/artifactgenerator_v1beta1.json
+apiVersion: source.extensions.fluxcd.io/v1beta1
+kind: ArtifactGenerator
+metadata:
+  name: apps
+spec:
+  sources:
+    - alias: repo
+      kind: GitRepository
+      name: flux-system
+  pathPattern: "@repo/clusters/staging/kubernetes/apps/{namespace}/{app}"
+  artifacts:
+    - name: "{app}"
+      originRevision: "@repo"
+      copy:
+        - from: "@repo/clusters/staging/kubernetes/apps/{namespace}/{app}/**"
+          to: "@artifact/clusters/staging/kubernetes/apps/{namespace}/{app}/"
+        - from: "@repo/clusters/staging/kubernetes/components/**"
+          to: "@artifact/clusters/staging/kubernetes/components/"

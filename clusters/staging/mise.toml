@@ -1,16 +1,15 @@
 # Merged on top of the root mise config when run via `staging run <task>`
 # (bin/staging = mise -C clusters/staging "$@").
-# Paths point at the current kubernetes/staging/ tree until the cluster moves here.
 
 [env]
-CLUSTER = "staging"                                              # kube context + talosctl --force-context-name
-CLUSTER_SECRETS = "cluster-staging"                              # 1Password item in the Kubernetes vault
-CLUSTER_DIR = "{{config_root}}"                                  # used for nested `mise -C` calls
-TALOS_DIR = "{{env.REPO_ROOT}}/kubernetes/staging/talos"
-BOOTSTRAP_DIR = "{{env.REPO_ROOT}}/kubernetes/staging/bootstrap"
-KUBERNETES_DIR = "{{env.REPO_ROOT}}/kubernetes/staging"
-KUBECONFIG = "{{env.REPO_ROOT}}/kubernetes/staging/kubeconfig"
-TALOSCONFIG = "{{env.REPO_ROOT}}/kubernetes/staging/talosconfig"
+CLUSTER = "staging"                           # kube context + talosctl --force-context-name
+CLUSTER_SECRETS = "cluster-staging"           # 1Password item in the Kubernetes vault
+CLUSTER_DIR = "{{config_root}}"               # used for nested `mise -C` calls
+TALOS_DIR = "{{config_root}}/talos"
+BOOTSTRAP_DIR = "{{config_root}}/bootstrap"
+KUBERNETES_DIR = "{{config_root}}/kubernetes"
+KUBECONFIG = "{{config_root}}/kubeconfig"
+TALOSCONFIG = "{{config_root}}/talosconfig"
 # Staging restores main's dumps (read-only over SSH) to rehearse db:restore.
 DB_MANIFEST = "{{config_root}}/databases.yaml"    # databases db:restore knows
 DB_BACKUP_DIR = "/mnt/atlas/k8s/main/backup/dbms" # dump folder on DB_BACKUP_HOST

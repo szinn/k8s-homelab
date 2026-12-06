@@ -1,0 +1,45 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cloudnative-pg-operator
+spec:
+  targetNamespace: dbms
+  path: ./clusters/staging/kubernetes/apps/dbms/cloudnative-pg/operator
+  sourceRef:
+    kind: ExternalArtifact
+    name: cloudnative-pg
+    namespace: flux-system
+  prune: true
+  wait: true
+  timeout: 30m
+  interval: 10m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cloudnative-pg-cluster
+spec:
+  targetNamespace: dbms
+  path: ./clusters/staging/kubernetes/apps/dbms/cloudnative-pg/cluster
+  sourceRef:
+    kind: ExternalArtifact
+    name: cloudnative-pg
+    namespace: flux-system
+  dependsOn:
+    - name: cloudnative-pg-operator
+      namespace: dbms
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: postgres-19
+      namespace: dbms
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.phase == 'Cluster in healthy state'
+  prune: true
+  timeout: 30m
+  interval: 10m

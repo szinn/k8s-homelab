@@ -12,7 +12,7 @@
     "kubernetes/main/apps/media/recyclarr/app/config/recyclarr.yaml",
     "kubernetes/main/apps/observability/kube-prometheus-stack/app/alertmanagerconfig.yaml",
     "kubernetes/main/apps/rook-ceph/rook-ceph/add-ons/prometheus-rules.yaml",
-    "kubernetes/staging/apps/rook-ceph/rook-ceph/add-ons/rules.yaml",
+    "clusters/staging/kubernetes/apps/rook-ceph/rook-ceph/add-ons/rules.yaml",
     "**/archive/**",
     "**/*.sops.*",
   ],
@@ -57,7 +57,7 @@
     },
     {
       description: "Separate PRs for staging cluster",
-      matchFileNames: ["**/kubernetes/staging/**"],
+      matchFileNames: ["**/clusters/staging/**"],
       additionalBranchPrefix: "staging-",
     },
     {
