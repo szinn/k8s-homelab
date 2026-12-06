@@ -10,4 +10,4 @@ resources:
   - namespace.yaml
   # Flux-Kustomizations
   - media-nfs
-  - bookboss/install.yaml
+  # - bookboss/install.yaml
