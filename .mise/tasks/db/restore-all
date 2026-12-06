@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="Restore every database in the cluster's databases.yaml, one at a time"
+# Runs db:restore for each entry in turn. A failed restore doesn't stop the rest
+# (that app stays down, as db:restore leaves it); the failures are listed at the end.
+set -euo pipefail
+: "${CLUSTER_DIR:?run via main or staging}" "${DB_MANIFEST:?}"
+
+failed=()
+while read -r db; do
+  echo "=== $db"
+  mise -C "$CLUSTER_DIR" run db:restore "$db" || failed+=("$db")
+done < <(yq 'keys | .[]' "$DB_MANIFEST")
+
+if ((${#failed[@]})); then
+  echo "Failed: ${failed[*]} (rerun with db:restore <name>)" >&2
+  exit 1
+fi
+echo "All databases restored"
