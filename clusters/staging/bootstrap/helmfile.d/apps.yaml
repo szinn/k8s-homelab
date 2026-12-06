@@ -14,6 +14,9 @@ defaultInherit: default
 releases:
   - name: cilium
     namespace: kube-system
+    # Don't wait for every pod: hubble-relay can't get ready until CoreDNS (the
+    # next release) is up, so waiting deadlocks until the helm timeout.
+    wait: false
     hooks:
       - # Wait for Cilium CRDs to be available
         command: kubectl

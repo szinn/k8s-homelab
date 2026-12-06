@@ -15,8 +15,8 @@ DB_MANIFEST = "{{config_root}}/databases.yaml"    # databases db:restore knows
 DB_BACKUP_DIR = "/mnt/atlas/k8s/main/backup/dbms" # dump folder on DB_BACKUP_HOST
 
 # Settings the shared tasks branch on (main sets different values)
-TALOS_RESET_EXTRA_LABELS = ""   # main: "u-local-hostpath"
-BOOTSTRAP_CRDS_FILTER = "false" # main: "true" (yq CRD-only + --force-conflicts)
+TALOS_RESET_EXTRA_LABELS = ""  # main: "u-local-hostpath"
+BOOTSTRAP_CRDS_FILTER = "true" # CRDs only: the full template would create the charts' workloads outside helm
 
 # Proxmox inventory: <n>,<mac>,<ip> per VM; VM id = PROXMOX_VMID_PREFIX + n
 PROXMOX_HOST = "ares"
