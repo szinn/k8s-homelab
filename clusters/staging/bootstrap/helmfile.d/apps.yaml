@@ -18,16 +18,15 @@ releases:
     # next release) is up, so waiting deadlocks until the helm timeout.
     wait: false
     hooks:
-      - # Wait for Cilium CRDs to be available
-        command: kubectl
+      - # Wait for the Cilium operator to create its CRDs. One kubectl wait per CRD:
+        # --for=create only waits for a single resource (more fail with NotFound).
+        command: bash
         args:
-          - wait
-          - --for=create
-          - crd/ciliumbgpadvertisements.cilium.io
-          - crd/ciliumbgpclusterconfigs.cilium.io
-          - crd/ciliumbgppeerconfigs.cilium.io
-          - crd/ciliumloadbalancerippools.cilium.io
-          - --timeout=2m
+          - -c
+          - |
+            for crd in ciliumbgpadvertisements ciliumbgpclusterconfigs ciliumbgppeerconfigs ciliumloadbalancerippools; do
+              kubectl wait --for=create "crd/$crd.cilium.io" --timeout=2m || exit 1
+            done
         events:
           - postsync
         showlogs: true
