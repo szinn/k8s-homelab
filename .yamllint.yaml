@@ -1,13 +1,6 @@
 ---
 ignore: |
-  .private/
-  .terraform/
-  .venv/
-  .vscode/
   *.sops.*
-  *.zinn.tech.yaml
-  tech-wildcard-tls.yaml
-  wildcard-tls.yaml
 
 extends: default
 rules:

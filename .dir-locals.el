@@ -7,9 +7,12 @@
 ((nil
   . ((scotte/yaml-eglot . t)
      (eglot-workspace-configuration
-      . (:yaml (:schemas (:kubernetes ["kubernetes/**/*.yaml"
-                                       "!kubernetes/**/helmrelease*.yaml"
-                                       "!kubernetes/**/*helmrelease*.yaml"])
+      ;; **/kubernetes/ covers kubernetes/main/ and clusters/<c>/kubernetes/.
+      ;; database-restore.yaml is db:restore config, not a Kubernetes object.
+      . (:yaml (:schemas (:kubernetes ["**/kubernetes/**/*.yaml"
+                                       "!**/kubernetes/**/helmrelease*.yaml"
+                                       "!**/kubernetes/**/*helmrelease*.yaml"
+                                       "!**/database-restore.yaml"])
                 :schemaStore (:enable t)
                 :customTags ["!env_var"]
                 :validate t
