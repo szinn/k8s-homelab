@@ -92,10 +92,28 @@ loki.process "pod_logs" {
 
 // VictoriaLogs' UI only reads the level from a field, so derive a `level`
 // label for the VictoriaLogs copy only; the Loki branch is unchanged.
-// Later stages win: JSON beats logfmt beats a bare level word in the line.
+// Each format extracts into its own field; the template picks one in order
+// JSON/logfmt > letter prefix > ceph daemon > bare word, then normalizes it
+// to trace|debug|info|warn|error|fatal.
 loki.process "victorialogs_level" {
+  // A bare level word anywhere in the line, e.g. kanidm "ERROR".
   stage.regex {
-    expression = "\\b(?P<level>TRACE|DEBUG|INFO|WARN(?:ING)?|ERROR|FATAL|PANIC)\\b"
+    expression = `\b(?P<lvl_word>TRACE|DEBUG|INFO|WARN(?:ING)?|ERROR|FATAL|PANIC)\b`
+  }
+
+  // klog: "I1207 18:08:45.751489 ..." (prometheus-adapter, descheduler).
+  stage.regex {
+    expression = `^(?P<lvl_prefix>[IWEF])\d{4} \d{2}:\d{2}:\d{2}`
+  }
+
+  // capnslog: "2026-12-07 18:08:51.767064 I | cephcmd: ..." (rook, ceph-mgr).
+  stage.regex {
+    expression = `^\S+ \S+ (?P<lvl_prefix>[DINWECT]) \| `
+  }
+
+  // ceph daemons: "debug <ts> <thread> <n> ..."; -1 is derr, 0 is dout(0), higher is debug.
+  stage.regex {
+    expression = `^debug \S+ \S+ +(?P<lvl_ceph>-?\d+) `
   }
 
   stage.logfmt {
@@ -104,6 +122,27 @@ loki.process "victorialogs_level" {
 
   stage.json {
     expressions = { level = "" }
+  }
+
+  // Numeric levels are onepassword-connect's: 2 is "(W)", 3 is "(I)".
+  stage.template {
+    source   = "level"
+    template = `
+      {{- $l := "" -}}
+      {{- if .level }}{{ $l = ToLower .level }}
+      {{- else if .lvl_prefix }}{{ $l = ToLower .lvl_prefix }}
+      {{- else if .lvl_ceph }}
+        {{- if eq .lvl_ceph "-1" }}{{ $l = "error" }}{{ else if eq .lvl_ceph "0" }}{{ $l = "info" }}{{ else }}{{ $l = "debug" }}{{ end }}
+      {{- else if .lvl_word }}{{ $l = ToLower .lvl_word }}
+      {{- end -}}
+      {{- if or (eq $l "t") (eq $l "trace") }}trace
+      {{- else if or (eq $l "d") (eq $l "dbg") (eq $l "debug") }}debug
+      {{- else if or (eq $l "i") (eq $l "n") (eq $l "3") (eq $l "inf") (eq $l "info") (eq $l "information") (eq $l "notice") }}info
+      {{- else if or (eq $l "w") (eq $l "2") (eq $l "wrn") (eq $l "warn") (eq $l "warning") }}warn
+      {{- else if or (eq $l "e") (eq $l "err") (eq $l "eror") (eq $l "error") }}error
+      {{- else if or (eq $l "f") (eq $l "c") (eq $l "fatal") (eq $l "panic") (eq $l "crit") (eq $l "critical") (eq $l "emerg") (eq $l "alert") }}fatal
+      {{- else }}{{ $l }}
+      {{- end -}}`
   }
 
   stage.labels {
