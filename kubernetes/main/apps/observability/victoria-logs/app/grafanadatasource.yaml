@@ -14,8 +14,8 @@ spec:
     access: proxy
     url: http://victoria-logs-server.observability.svc.cluster.local:9428
     jsonData:
-      # Plain-text logs carry the level inside _msg; JSON logs already get a
-      # `level` field, which the plugin prefers over these rules.
+      # Alloy sets a normalized `level` field on most lines, which the plugin
+      # prefers over these rules; they cover lines it couldn't classify.
       # First match wins; uppercase-only words avoid matching "error" prose.
       logLevelRules:
         - field: _msg

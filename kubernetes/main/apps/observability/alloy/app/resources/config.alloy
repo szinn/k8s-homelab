@@ -227,8 +227,9 @@ loki.process "cluster_events" {
 
 loki.write "victorialogs" {
   endpoint {
-    // VictoriaLogs unpacks JSON lines into fields; tell it which one is the
-    // message (first non-empty wins), otherwise _msg is a placeholder.
-    url = "http://victoria-logs-server.observability.svc.cluster.local:9428/insert/loki/api/v1/push?_msg_field=msg,message,log,log_message"
+    // VictoriaLogs unpacks JSON lines into fields. Prefix them with "log." so a
+    // JSON "level" key can't override the normalized level label set above,
+    // and tell it which prefixed field is the message (first non-empty wins).
+    url = "http://victoria-logs-server.observability.svc.cluster.local:9428/insert/loki/api/v1/push?message_fields_prefix=log.&_msg_field=log.msg,log.message,log.log,log.log_message"
   }
 }
