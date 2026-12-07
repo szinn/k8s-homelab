@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#MISE description="Merge every cluster's kubeconfig and talosconfig from 1Password into ~/.kube/config and ~/.talos/config"
+#USAGE flag "--repo" help="Also write each cluster's repo copies (talos:pull-configs)"
+# Clusters are the clusters/*/mise.toml files; their CLUSTER and CLUSTER_SECRETS are
+# read from the TOML. Overwrites both home configs; `main` becomes the current context.
+set -euo pipefail
+: "${REPO_ROOT:?}"
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+umask 077
+
+kubeconfigs=() talosconfigs=()
+for toml in "$REPO_ROOT"/clusters/*/mise.toml; do
+  dir="$(dirname "$toml")"
+  name="$(yq -p toml -o yaml '.env.CLUSTER' "$toml")"
+  secrets="$(yq -p toml -o yaml '.env.CLUSTER_SECRETS' "$toml")"
+  op read "op://Kubernetes/$secrets/kubeconfig" >"$work/kubeconfig-$name"
+  op read "op://Kubernetes/$secrets/talosconfig" >"$work/talosconfig-$name"
+  kubeconfigs+=("$work/kubeconfig-$name")
+  talosconfigs+=("$work/talosconfig-$name")
+  echo "$name: read from 1Password ($secrets)"
+  if [[ "${usage_repo:-false}" == "true" ]]; then
+    mise -C "$dir" run -q talos:pull-configs
+  fi
+done
+
+mkdir -p "$HOME/.kube" "$HOME/.talos"
+(IFS=:; KUBECONFIG="${kubeconfigs[*]}" kubectl config view --flatten) >"$work/kube-merged"
+cp "${talosconfigs[0]}" "$work/talos-merged"
+for t in "${talosconfigs[@]:1}"; do
+  talosctl --talosconfig "$work/talos-merged" config merge "$t" >/dev/null
+done
+kubectl --kubeconfig "$work/kube-merged" config use-context main >/dev/null
+talosctl --talosconfig "$work/talos-merged" config context main
+mv "$work/kube-merged" "$HOME/.kube/config"
+mv "$work/talos-merged" "$HOME/.talos/config"
+echo "Wrote ~/.kube/config and ~/.talos/config (context main)"

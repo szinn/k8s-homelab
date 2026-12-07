@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="Write the cluster's kubeconfig and talosconfig from 1Password into KUBECONFIG and TALOSCONFIG"
+# For a new machine or a fresh clone. Overwrites both files. During a bootstrap the
+# repo kubeconfig may deliberately differ from 1Password (--node-endpoint), so
+# don't run this mid-bootstrap.
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+: "${KUBECONFIG:?}" "${CLUSTER_SECRETS:?}"
+
+umask 077
+item="op://Kubernetes/$CLUSTER_SECRETS"
+op read "$item/kubeconfig" >"$KUBECONFIG.tmp" && mv "$KUBECONFIG.tmp" "$KUBECONFIG"
+op read "$item/talosconfig" >"$TALOSCONFIG.tmp" && mv "$TALOSCONFIG.tmp" "$TALOSCONFIG"
+echo "$CLUSTER: wrote $KUBECONFIG and $TALOSCONFIG"
