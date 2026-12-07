@@ -21,6 +21,8 @@ spec:
     serviceMonitor:
       enabled: true
     alloy:
+      clustering:
+        enabled: true
       configMap:
         create: false
         name: alloy-configmap
