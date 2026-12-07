@@ -1,7 +1,7 @@
 logging {
   level    = "warn"
   format   = "json"
-  write_to = [loki.write.default.receiver]
+  // No write_to: Alloy's stderr is already collected with the other pod logs.
 }
 
 // discovery.kubernetes allows you to find scrape targets from Kubernetes resources.
@@ -84,6 +84,40 @@ loki.process "pod_logs" {
       }
   }
 
+  // *arr apps: join stack traces onto the "[Error] ..." line that starts them.
+  stage.match {
+    selector = `{app=~"radarr|radarr-4k|sonarr|prowlarr"}`
+
+    stage.multiline {
+      firstline     = `^\[(Trace|Debug|Info|Warn|Error|Fatal)\]`
+      max_wait_time = "3s"
+    }
+  }
+
+  // Noise: blank lines, and probe/heartbeat lines that other systems already record.
+  stage.drop {
+    expression          = `^\s*$`
+    drop_counter_reason = "empty"
+  }
+
+  stage.match {
+    selector            = `{app="gatus"} |= "[watchdog.executeEndpoint] Monitored" |= "success=true"`
+    action              = "drop"
+    drop_counter_reason = "gatus_success"
+  }
+
+  stage.match {
+    selector            = `{app="onepassword-connect"} |= "GET /health"`
+    action              = "drop"
+    drop_counter_reason = "healthcheck"
+  }
+
+  stage.match {
+    selector            = `{app="ceph-mon"} |= "entity='admin socket'" |= "mon_status"`
+    action              = "drop"
+    drop_counter_reason = "healthcheck"
+  }
+
   forward_to = [
     loki.write.default.receiver,
     loki.process.victorialogs_level.receiver,
@@ -109,6 +143,16 @@ loki.process "victorialogs_level" {
   // capnslog: "2026-12-07 18:08:51.767064 I | cephcmd: ..." (rook, ceph-mgr).
   stage.regex {
     expression = `^\S+ \S+ (?P<lvl_prefix>[DINWECT]) \| `
+  }
+
+  // *arr apps: "[Error] ServerSideNotificationService: ...".
+  stage.regex {
+    expression = `^\[(?P<lvl_prefix>Trace|Debug|Info|Warn|Error|Fatal)\]`
+  }
+
+  // ceph cluster/audit log: "... log_channel(audit) log [DBG] : ...".
+  stage.regex {
+    expression = `log_channel\(\w+\) log \[(?P<lvl_prefix>DBG|INF|SEC|WRN|ERR)\]`
   }
 
   // ceph daemons: "debug <ts> <thread> <n> ..."; -1 is derr, 0 is dout(0), higher is debug.
@@ -137,7 +181,7 @@ loki.process "victorialogs_level" {
       {{- end -}}
       {{- if or (eq $l "t") (eq $l "trace") }}trace
       {{- else if or (eq $l "d") (eq $l "dbg") (eq $l "debug") }}debug
-      {{- else if or (eq $l "i") (eq $l "n") (eq $l "3") (eq $l "inf") (eq $l "info") (eq $l "information") (eq $l "notice") }}info
+      {{- else if or (eq $l "i") (eq $l "n") (eq $l "3") (eq $l "inf") (eq $l "info") (eq $l "information") (eq $l "notice") (eq $l "sec") }}info
       {{- else if or (eq $l "w") (eq $l "2") (eq $l "wrn") (eq $l "warn") (eq $l "warning") }}warn
       {{- else if or (eq $l "e") (eq $l "err") (eq $l "eror") (eq $l "error") }}error
       {{- else if or (eq $l "f") (eq $l "c") (eq $l "fatal") (eq $l "panic") (eq $l "crit") (eq $l "critical") (eq $l "emerg") (eq $l "alert") }}fatal

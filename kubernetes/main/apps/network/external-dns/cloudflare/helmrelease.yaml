@@ -18,7 +18,7 @@ spec:
       url: oci://registry.k8s.io/external-dns/charts/external-dns
   values:
     fullnameOverride: external-dns-cloudflare
-    logLevel: debug
+    logLevel: info
     domainFilters:
       - zinn.ca
     podAnnotations:

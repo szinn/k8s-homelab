@@ -17,6 +17,8 @@ spec:
       url: oci://ghcr.io/prometheus-community/charts/prometheus-adapter
   interval: 1h
   values:
+    # The chart default (--v=4) logs every HTTP request.
+    logLevel: 2
     prometheus:
       url: http://prometheus-operated.observability.svc.cluster.local
     rules:
