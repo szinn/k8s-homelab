@@ -1,0 +1,129 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: vmalert
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  values:
+    controllers:
+      vmalert:
+        # Log alert rules live next to each app in ConfigMaps labelled
+        # vmalert_rule: "true"; k8s-sidecar copies them from every namespace
+        # into /rules, and vmalert re-reads that folder every 30s.
+        initContainers:
+          # One-shot copy first, so vmalert starts with the rules in place.
+          rules-init:
+            image: &sidecarImage
+              repository: docker.io/kiwigrid/k8s-sidecar
+              tag: 2.14.3
+            env:
+              LABEL: &label vmalert_rule
+              LABEL_VALUE: &labelValue "true"
+              FOLDER: &folder /rules
+              RESOURCE: &resource configmap
+              NAMESPACE: &namespace ALL
+              METHOD: LIST
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources: &sidecarResources
+              requests:
+                cpu: 10m
+              limits:
+                memory: 128Mi
+          rules-sidecar:
+            image: *sidecarImage
+            env:
+              LABEL: *label
+              LABEL_VALUE: *labelValue
+              FOLDER: *folder
+              RESOURCE: *resource
+              NAMESPACE: *namespace
+              METHOD: WATCH
+            restartPolicy: Always
+            dependsOn: rules-init
+            securityContext: *securityContext
+            resources: *sidecarResources
+        containers:
+          vmalert:
+            image:
+              repository: docker.io/victoriametrics/vmalert
+              tag: v1.158.0
+            args:
+              - -rule=/rules/*.yaml
+              - -rule.defaultRuleType=vlogs
+              - -datasource.url=http://victoria-logs-server.observability.svc.cluster.local:9428
+              - -notifier.url=http://alertmanager-operated.observability.svc.cluster.local:9093
+              - -configCheckInterval=30s
+              - -httpListenAddr=:8880
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: &port 8880
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness: *probes
+            securityContext: *securityContext
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 128Mi
+        pod:
+          automountServiceAccountToken: true
+          securityContext:
+            runAsUser: 65534
+            runAsGroup: 65534
+            runAsNonRoot: true
+    service:
+      vmalert:
+        ports:
+          http:
+            port: *port
+    serviceMonitor:
+      vmalert:
+        serviceName: vmalert
+        endpoints:
+          - port: http
+            scheme: http
+            path: /metrics
+            interval: 1m
+            scrapeTimeout: 10s
+    rbac:
+      roles:
+        vmalert:
+          type: ClusterRole
+          rules:
+            - apiGroups:
+                - ""
+              resources:
+                - configmaps
+              verbs:
+                - get
+                - watch
+                - list
+      bindings:
+        vmalert:
+          type: ClusterRoleBinding
+          roleRef:
+            identifier: vmalert
+          subjects:
+            - identifier: vmalert
+    serviceAccount:
+      vmalert: {}
+    persistence:
+      rules:
+        type: emptyDir
+        globalMounts:
+          - path: /rules

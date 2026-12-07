@@ -6,12 +6,12 @@ resources:
   - helmrelease.yaml
   - pvc.yaml
 configMapGenerator:
-  - name: sonarr-loki-rules
+  - name: sonarr-log-rules
     files:
-      - sonarr.yaml=./lokirule.yaml
+      - sonarr.yaml=./logrules.yaml
     options:
       labels:
-        loki_rule: "true"
+        vmalert_rule: "true"
 generatorOptions:
   disableNameSuffixHash: true
   annotations:

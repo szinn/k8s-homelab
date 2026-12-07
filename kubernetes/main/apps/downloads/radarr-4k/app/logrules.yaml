@@ -1,10 +1,12 @@
 ---
+# LogsQL rules evaluated by vmalert against VictoriaLogs.
 groups:
   - name: radarr-4k
+    type: vlogs
+    interval: 1m
     rules:
       - alert: RadarrDatabaseIsLocked
-        expr: |
-          sum by (app) (count_over_time({app=~"radarr-4k"} |~ "(?i)database is locked"[5m])) > 0
+        expr: '_time:5m {app="radarr-4k"} i("database is locked") | stats by (app) count() as hits | filter hits:>0'
         for: 5m
         annotations:
           summary: >-
@@ -13,8 +15,7 @@ groups:
           severity: critical
 
       - alert: RadarrDatabaseIsMalformed
-        expr: |
-          sum by (app) (count_over_time({app=~"radarr-4k"} |~ "(?i)database disk image is malformed"[5m])) > 0
+        expr: '_time:5m {app="radarr-4k"} i("database disk image is malformed") | stats by (app) count() as hits | filter hits:>0'
         for: 5m
         annotations:
           summary: >-

@@ -118,14 +118,10 @@ loki.process "pod_logs" {
     drop_counter_reason = "healthcheck"
   }
 
-  forward_to = [
-    loki.write.default.receiver,
-    loki.process.victorialogs_level.receiver,
-  ]
+  forward_to = [loki.process.victorialogs_level.receiver]
 }
 
-// VictoriaLogs' UI only reads the level from a field, so derive a `level`
-// label for the VictoriaLogs copy only; the Loki branch is unchanged.
+// VictoriaLogs' UI only reads the level from a field, so derive a `level` label.
 // Each format extracts into its own field; the template picks one in order
 // JSON/logfmt > letter prefix > ceph daemon > bare word, then normalizes it
 // to trace|debug|info|warn|error|fatal.
@@ -214,10 +210,7 @@ loki.source.kubernetes_events "cluster_events" {
 // loki.process receives log entries from other loki components, applies one or more processing stages,
 // and forwards the results to the list of receivers in the component's arguments.
 loki.process "cluster_events" {
-  forward_to = [
-    loki.write.default.receiver,
-    loki.write.victorialogs.receiver,
-  ]
+  forward_to = [loki.write.victorialogs.receiver]
 
   stage.static_labels {
     values = {
@@ -229,12 +222,6 @@ loki.process "cluster_events" {
     values = {
       kubernetes_cluster_events = "job",
     }
-  }
-}
-
-loki.write "default" {
-  endpoint {
-    url = "http://loki-headless.observability.svc.cluster.local:3100/loki/api/v1/push"
   }
 }
 

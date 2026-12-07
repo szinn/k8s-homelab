@@ -6,12 +6,12 @@ resources:
   - helmrelease.yaml
   - pvc.yaml
 configMapGenerator:
-  - name: radarr-4k-loki-rules
+  - name: radarr-4k-log-rules
     files:
-      - radarr-4k.yaml=./lokirule.yaml
+      - radarr-4k.yaml=./logrules.yaml
     options:
       labels:
-        loki_rule: "true"
+        vmalert_rule: "true"
 generatorOptions:
   disableNameSuffixHash: true
   annotations:

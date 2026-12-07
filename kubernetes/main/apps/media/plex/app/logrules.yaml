@@ -1,10 +1,12 @@
 ---
+# LogsQL rules evaluated by vmalert against VictoriaLogs.
 groups:
   - name: plex
+    type: vlogs
+    interval: 1m
     rules:
       - alert: PlexDatabaseBusy
-        expr: |
-          sum by (app) (count_over_time({app="plex"} |~ "(?i)retry busy DB"[2m])) > 0
+        expr: '_time:2m {app="plex"} i("retry busy DB") | stats by (app) count() as hits | filter hits:>0'
         for: 2m
         labels:
           severity: critical

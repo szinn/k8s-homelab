@@ -10,12 +10,12 @@ configMapGenerator:
   - name: qbittorrent-coredns
     files:
       - ./config/Corefile
-  - name: qbittorrent-loki-rules
+  - name: qbittorrent-log-rules
     files:
-      - qbittorrent.yaml=./lokirule.yaml
+      - qbittorrent.yaml=./logrules.yaml
     options:
       labels:
-        loki_rule: "true"
+        vmalert_rule: "true"
 generatorOptions:
   disableNameSuffixHash: true
   annotations:

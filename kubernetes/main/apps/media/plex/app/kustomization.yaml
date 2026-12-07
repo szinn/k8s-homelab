@@ -8,12 +8,12 @@ resources:
   - cache-pvc.yaml
   - resourceclaimtemplate.yaml
 configMapGenerator:
-  - name: plex-loki-rules
+  - name: plex-log-rules
     files:
-      - plex.yaml=./lokirule.yaml
+      - plex.yaml=./logrules.yaml
     options:
       labels:
-        loki_rule: "true"
+        vmalert_rule: "true"
 generatorOptions:
   disableNameSuffixHash: true
   annotations:

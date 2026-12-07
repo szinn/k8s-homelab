@@ -1,10 +1,12 @@
 ---
+# LogsQL rules evaluated by vmalert against VictoriaLogs.
 groups:
   - name: qbittorrent
+    type: vlogs
+    interval: 1m
     rules:
       - alert: QbittorrentFastResumeRejected
-        expr: |
-          sum by (app) (count_over_time({app="qbittorrent"} |~ "(?i)fast resume rejected"[5m])) > 0
+        expr: '_time:5m {app="qbittorrent"} i("fast resume rejected") | stats by (app) count() as hits | filter hits:>0'
         for: 5m
         annotations:
           summary: >-

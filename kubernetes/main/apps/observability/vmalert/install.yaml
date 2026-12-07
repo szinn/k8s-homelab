@@ -3,13 +3,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: loki
+  name: vmalert
 spec:
   targetNamespace: observability
-  path: ./kubernetes/main/apps/observability/loki/app
+  path: ./kubernetes/main/apps/observability/vmalert/app
   sourceRef:
     kind: ExternalArtifact
-    name: loki
+    name: vmalert
     namespace: flux-system
   prune: true
   wait: false
