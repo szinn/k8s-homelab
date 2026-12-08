@@ -6,8 +6,15 @@ logging {
 
 // discovery.kubernetes allows you to find scrape targets from Kubernetes resources.
 // It watches cluster state and ensures targets are continually synced with what is currently running in your cluster
+// Only pods on this Alloy pod's node: each node's Alloy owns its containers, so
+// targets never move between Alloy pods and get re-read from the start.
 discovery.kubernetes "pod" {
   role = "pod"
+
+  selectors {
+    role  = "pod"
+    field = "spec.nodeName=" + sys.env("NODE_NAME")
+  }
 }
 
 discovery.kubernetes "service" {
@@ -68,11 +75,6 @@ discovery.relabel "pod_logs" {
 loki.source.kubernetes "pod_logs" {
   targets    = discovery.relabel.pod_logs.output
   forward_to = [loki.process.pod_logs.receiver]
-
-  // Split targets across the Alloy pods; without this every pod tails every container.
-  clustering {
-    enabled = true
-  }
 }
 
 // loki.process receives log entries from other Loki components, applies one or more processing stages,

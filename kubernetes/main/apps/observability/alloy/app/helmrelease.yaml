@@ -21,12 +21,36 @@ spec:
     serviceMonitor:
       enabled: true
     alloy:
+      # Only Kubernetes events use clustering; pod logs are tailed per node.
       clustering:
         enabled: true
       configMap:
         create: false
         name: alloy-configmap
         key: config.alloy
+      # Keep read positions on the node so a restarted pod resumes instead of
+      # re-sending each container's whole log.
+      storagePath: /var/lib/alloy
+      extraEnv:
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+      mounts:
+        extra:
+          - name: storage
+            mountPath: /var/lib/alloy
     controller:
       podAnnotations:
         configmap.reloader.stakater.com/reload: alloy-configmap
+      # Run on the control-plane nodes too, so their pods' logs are collected.
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      volumes:
+        extra:
+          - name: storage
+            hostPath:
+              path: /var/lib/alloy
+              type: DirectoryOrCreate
