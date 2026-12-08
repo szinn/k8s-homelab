@@ -106,6 +106,14 @@ loki.process "pod_logs" {
     drop_counter_reason = "gatus_success"
   }
 
+  // echo-server prints each request twice: an access-log line and a JSON dump
+  // of the request with no message field. Keep the access-log line.
+  stage.match {
+    selector            = `{app="echo-server"} |~ "^[{]"`
+    action              = "drop"
+    drop_counter_reason = "echo_request_dump"
+  }
+
   stage.match {
     selector            = `{app="onepassword-connect"} |= "GET /health"`
     action              = "drop"
