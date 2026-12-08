@@ -15,7 +15,7 @@ config_roots = ["*"]
 MACHINES_DIR = "{{config_root}}"
 # Keep the renovate comment directly above the value (custom manager in .renovaterc.json5).
 # renovate: datasource=github-releases depName=AdguardTeam/AdGuardHome
-ADGUARD_VERSION = "v1.0.1"
+ADGUARD_VERSION = "v1.0.2"
 
 # AdGuard is the network's DNS: hosts are listed explicitly so they run one at a
 # time (a //... wildcard runs them in parallel and restarts both DNS servers at once).
