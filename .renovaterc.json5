@@ -94,6 +94,12 @@
       matchPackageNames: ["/helm/helm/"],
     },
     {
+      description: "Grafana plugin versions are written without the v that release tags carry",
+      matchDatasources: ["github-releases"],
+      matchPackageNames: ["VictoriaMetrics/victorialogs-datasource"],
+      extractVersion: "^v(?<version>.+)$",
+    },
+    {
       description: "Auto-merge trusted OCI digests",
       matchDatasources: ["docker"],
       matchUpdateTypes: ["digest"],

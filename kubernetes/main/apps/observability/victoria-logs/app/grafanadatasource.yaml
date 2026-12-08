@@ -44,4 +44,5 @@ spec:
           level: trace
   plugins:
     - name: victoriametrics-logs-datasource
-      version: 0.26.3
+      # renovate: datasource=github-releases depName=VictoriaMetrics/victorialogs-datasource
+      version: 0.35.0
