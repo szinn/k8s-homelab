@@ -67,6 +67,13 @@ spec:
                     secretKeyRef:
                       name: grafana-admin-password-secret
                       key: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
+              # The operator's default limit is 1Gi; large log queries OOM-killed it.
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 2Gi
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
