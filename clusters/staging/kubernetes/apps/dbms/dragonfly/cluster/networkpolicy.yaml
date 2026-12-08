@@ -16,3 +16,19 @@ spec:
     - ports:
         - port: 6379
           protocol: TCP
+    # Admin port: the operator configures replication and checks readiness
+    # through it, and replicas sync from the master over it. Without this
+    # rule the Dragonfly CR never leaves phase ResourcesCreated.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: dragonfly-operator
+              control-plane: controller-manager
+        - podSelector:
+            matchLabels:
+              app: dragonfly
+              app.kubernetes.io/name: dragonfly
+              app.kubernetes.io/part-of: dragonfly
+      ports:
+        - port: 9999
+          protocol: TCP
