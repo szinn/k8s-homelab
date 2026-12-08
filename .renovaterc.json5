@@ -18,6 +18,13 @@
   ],
   commitBodyTable: true,
   prBodyTemplate: "{{{header}}}{{{table}}}{{{warnings}}}{{{notes}}}{{{changelogs}}}",
+  customDatasources: {
+    "grafana-plugins": {
+      description: "Grafana installs plugins from the grafana.com catalog, which can lag the plugin's GitHub releases",
+      defaultRegistryUrlTemplate: "https://grafana.com/api/plugins/{{packageName}}/versions",
+      transformTemplates: ['{ "releases": items.{ "version": version, "releaseTimestamp": createdAt } }'],
+    },
+  },
   customManagers: [
     {
       customType: "regex",
@@ -92,12 +99,6 @@
       matchDatasources: ["github-tags"],
       allowedVersions: "<4",
       matchPackageNames: ["/helm/helm/"],
-    },
-    {
-      description: "Grafana plugin versions are written without the v that release tags carry",
-      matchDatasources: ["github-releases"],
-      matchPackageNames: ["VictoriaMetrics/victorialogs-datasource"],
-      extractVersion: "^v(?<version>.+)$",
     },
     {
       description: "Auto-merge trusted OCI digests",
