@@ -20,7 +20,7 @@ spec:
           rules-init:
             image: &sidecarImage
               repository: docker.io/kiwigrid/k8s-sidecar
-              tag: 2.14.3
+              tag: 2.14.3@sha256:52d311dcedd587421a236c4d6c621f05614c40a51386e955e0699dca97ec0880
             env:
               LABEL: &label vmalert_rule
               LABEL_VALUE: &labelValue "true"
@@ -54,7 +54,7 @@ spec:
           vmalert:
             image:
               repository: docker.io/victoriametrics/vmalert
-              tag: v1.158.0
+              tag: v1.158.0@sha256:1c6ba1e3f3e627f8220f5e694ee15882958c0369b14bf2affc0d5058479950f1
             args:
               - -rule=/rules/*.yaml
               - -rule.defaultRuleType=vlogs
