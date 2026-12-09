@@ -39,7 +39,7 @@ certExtraSANs:
 extraArgs:
   enable-aggregator-routing: "true"
   feature-gates: HPAScaleToZero=true
-image: registry.k8s.io/kube-apiserver:v1.37.3
+image: registry.k8s.io/kube-apiserver:v1.37.4@sha256:f5047cb8d8f62ba5839d6bdff81857c87674f456f32137c98d7e76265b3ed62f
 ---
 apiVersion: v1alpha1
 kind: KubeAuditPolicyConfig
@@ -75,7 +75,7 @@ kind: KubeControllerManagerConfig
 extraArgs:
   bind-address: 0.0.0.0
   feature-gates: HPAScaleToZero=true
-image: registry.k8s.io/kube-controller-manager:v1.37.3
+image: registry.k8s.io/kube-controller-manager:v1.37.4@sha256:4346f683d7ae1593d4a256cf6adb18acb80bacc99a147a10c1bab03d591c7c58
 ---
 apiVersion: v1alpha1
 kind: KubeCoreDNSConfig
@@ -97,7 +97,7 @@ config:
 apiVersion: v1alpha1
 kind: KubeProxyConfig
 enabled: false
-image: registry.k8s.io/kube-proxy:v1.37.3
+image: registry.k8s.io/kube-proxy:v1.37.4@sha256:17f827b6639526fe989761cc7604025506189ed31cd16c9400c711cdf6bdce7f
 ---
 apiVersion: v1alpha1
 kind: KubeSchedulerConfig
@@ -118,7 +118,7 @@ config:
                 whenUnsatisfiable: ScheduleAnyway
 extraArgs:
   bind-address: 0.0.0.0
-image: registry.k8s.io/kube-scheduler:v1.37.3
+image: registry.k8s.io/kube-scheduler:v1.37.4@sha256:30b53ba2fbd7bfc563614875be6d6f7c17816c4203f4fcee4ce6224e26d5566e
 ---
 apiVersion: v1alpha1
 kind: KubeTalosAPIAccessConfig
