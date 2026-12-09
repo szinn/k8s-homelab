@@ -66,6 +66,9 @@ spec:
       enabled: false
 
     hubble:
+      # Raised from the 4095 default for the network-policy rollout: at
+      # ~165 flows/s the default keeps only ~75s of history per cluster.
+      eventBufferCapacity: 65535
       metrics:
         enabled:
           - dns:query;ignoreAAAA
