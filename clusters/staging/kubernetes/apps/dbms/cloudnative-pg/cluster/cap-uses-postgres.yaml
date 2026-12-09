@@ -1,0 +1,80 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-postgres
+specs:
+  - description: Consumer side. uses.policy.home.arpa/postgres=true pods may reach any CNPG instance on 5432.
+    endpointSelector:
+      matchLabels:
+        uses.policy.home.arpa/postgres: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+  - description: >-
+      Resource side. CNPG instances accept labelled consumers, replication
+      from other instances, and the CNPG operator's status checks.
+    endpointSelector:
+      matchLabels:
+        cnpg.io/podRole: instance
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              uses.policy.home.arpa/postgres: "true"
+          - matchLabels:
+              cnpg.io/podRole: instance
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: dbms
+              app.kubernetes.io/name: cloudnative-pg
+        toPorts:
+          - ports:
+              - port: "8000"
+                protocol: TCP
+  - description: CNPG internals, egress side (replication, operator status checks).
+    endpointSelector:
+      matchLabels:
+        cnpg.io/podRole: instance
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+  - description: CNPG operator may reach instance status endpoints.
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: dbms
+        app.kubernetes.io/name: cloudnative-pg
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
+        toPorts:
+          - ports:
+              - port: "8000"
+                protocol: TCP
