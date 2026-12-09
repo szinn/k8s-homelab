@@ -1,0 +1,50 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-envoy-internal
+specs:
+  - description: >-
+      Consumer side. uses.policy.home.arpa/envoy-internal=true pods may call apps
+      through the envoy-internal gateway hostname (OIDC token exchange, webhooks,
+      app-to-app via public URL).
+    endpointSelector:
+      matchLabels:
+        uses.policy.home.arpa/envoy-internal: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: network
+              gateway.networking.k8s.io/gateway-name: envoy-internal
+        toPorts:
+          - ports:
+              - port: "10080"
+                protocol: TCP
+              - port: "10443"
+                protocol: TCP
+              - port: "10443"
+                protocol: UDP
+  - description: Resource side. envoy-internal accepts labelled pods on its listener ports.
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: network
+        gateway.networking.k8s.io/gateway-name: envoy-internal
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              uses.policy.home.arpa/envoy-internal: "true"
+        toPorts:
+          - ports:
+              - port: "10080"
+                protocol: TCP
+              - port: "10443"
+                protocol: TCP
+              - port: "10443"
+                protocol: UDP

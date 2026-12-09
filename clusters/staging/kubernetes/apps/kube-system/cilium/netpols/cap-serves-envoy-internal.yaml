@@ -1,0 +1,33 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-serves-envoy-internal
+specs:
+  - description: >-
+      App side. serves.policy.home.arpa/envoy-internal=true pods accept traffic
+      from the envoy-internal gateway on any port (the HTTPRoute decides the port).
+    endpointSelector:
+      matchLabels:
+        serves.policy.home.arpa/envoy-internal: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: network
+              gateway.networking.k8s.io/gateway-name: envoy-internal
+  - description: Gateway side. envoy-internal may reach labelled backends.
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: network
+        gateway.networking.k8s.io/gateway-name: envoy-internal
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              serves.policy.home.arpa/envoy-internal: "true"
