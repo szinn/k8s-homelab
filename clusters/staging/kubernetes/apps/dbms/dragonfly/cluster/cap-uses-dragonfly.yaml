@@ -1,0 +1,101 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-dragonfly
+specs:
+  - description: Consumer side. uses.policy.home.arpa/dragonfly=true pods may reach dragonfly on 6379.
+    endpointSelector:
+      matchLabels:
+        uses.policy.home.arpa/dragonfly: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: dbms
+              app.kubernetes.io/name: dragonfly
+        toPorts:
+          - ports:
+              - port: "6379"
+                protocol: TCP
+  - description: >-
+      Resource side. Dragonfly accepts labelled consumers and trusted LAN
+      clients (via the LoadBalancer) on 6379, and the operator and its own
+      peers on 6379 and the admin port 9999 (readiness checks, replication
+      setup, replica sync). The operator has not managed a NetworkPolicy
+      since v1.7.0, so these rules are the only ones covering 9999.
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: dbms
+        app.kubernetes.io/name: dragonfly
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              uses.policy.home.arpa/dragonfly: "true"
+        toPorts:
+          - ports:
+              - port: "6379"
+                protocol: TCP
+      - fromCIDRSet:
+          - cidrGroupRef: trusted-lan
+        toPorts:
+          - ports:
+              - port: "6379"
+                protocol: TCP
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: dbms
+              app.kubernetes.io/name: dragonfly-operator
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: dbms
+              app.kubernetes.io/name: dragonfly
+        toPorts:
+          - ports:
+              - port: "6379"
+                protocol: TCP
+              - port: "9999"
+                protocol: TCP
+  - description: Dragonfly internals, egress side (replica sync to the master; only matters once dragonfly egress is enforced).
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: dbms
+        app.kubernetes.io/name: dragonfly
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: dbms
+              app.kubernetes.io/name: dragonfly
+        toPorts:
+          - ports:
+              - port: "6379"
+                protocol: TCP
+              - port: "9999"
+                protocol: TCP
+  - description: Operator side. The dragonfly operator may reach dragonfly pods (only matters once its egress is enforced).
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: dbms
+        app.kubernetes.io/name: dragonfly-operator
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: dbms
+              app.kubernetes.io/name: dragonfly
+        toPorts:
+          - ports:
+              - port: "6379"
+                protocol: TCP
+              - port: "9999"
+                protocol: TCP

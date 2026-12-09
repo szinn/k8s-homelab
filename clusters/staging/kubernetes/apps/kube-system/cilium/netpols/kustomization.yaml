@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   # Always-on
   - cidrgroup-internet.yaml
+  - cidrgroup-trusted-lan.yaml
   - allow-dns.yaml
   # Enforcement switches (the only policies that can block)
   - enforce-egress.yaml
