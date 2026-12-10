@@ -50,7 +50,7 @@ spec:
           lidarr:
             image:
               repository: ghcr.io/home-operations/lidarr
-              tag: 3.2.1.5196@sha256:ecbcc0dc629576ccba4af6d54de2fd0ac83b175f3c4fccf3024c44a2d01dbc7f
+              tag: 4.0.0.5292@sha256:84dfd8cd27ea4b0358be81f415893cd9da9728a4f416e08da93721f54240aafb
             env:
               TZ: America/Toronto
               LIDARR__APP__INSTANCENAME: Lidarr
