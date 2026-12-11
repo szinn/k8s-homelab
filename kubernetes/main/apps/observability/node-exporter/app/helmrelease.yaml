@@ -18,6 +18,9 @@ spec:
       url: oci://ghcr.io/prometheus-community/charts/prometheus-node-exporter
   values:
     fullnameOverride: node-exporter
+    # Network-policy capabilities (allow only; see cilium/netpols)
+    podLabels:
+      serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
     # Chart v6 sets these in defaultArgs and appends extraArgs; node-exporter rejects repeated flags
     defaultArgs:
       - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/.+|var/lib/containerd/.+|run/credentials/.+)($|/)

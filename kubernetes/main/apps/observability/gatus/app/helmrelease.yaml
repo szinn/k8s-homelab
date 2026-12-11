@@ -10,6 +10,14 @@ spec:
     kind: OCIRepository
     name: app-template
   values:
+    defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        uses.policy.home.arpa/internet: "true" # external endpoint checks
+        uses.policy.home.arpa/envoy-internal: "true" # checks internal hostnames
+        uses.policy.home.arpa/kube-api: "true" # gatus-sidecar route discovery
+        serves.policy.home.arpa/envoy-internal: "true" # status page via envoy-internal
+        serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
     controllers:
       gatus:
         annotations:

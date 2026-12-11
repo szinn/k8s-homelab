@@ -10,6 +10,10 @@ spec:
     kind: OCIRepository
     name: app-template
   values:
+    defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        serves.policy.home.arpa/envoy-external: "true" # public route via envoy-external
     controllers:
       echo-server:
         annotations:

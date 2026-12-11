@@ -19,6 +19,10 @@ spec:
   values:
     fullnameOverride: victoria-logs
     server:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      podLabels:
+        serves.policy.home.arpa/envoy-internal: "true" # UI via envoy-internal
+        serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
       persistentVolume:
         storageClassName: ceph-block
         size: 20Gi

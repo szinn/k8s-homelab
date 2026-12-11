@@ -67,6 +67,11 @@ spec:
               limits:
                 memory: 256Mi
     defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        uses.policy.home.arpa/internet: "true" # Cloudflare edge (QUIC)
+        uses.policy.home.arpa/envoy-external: "true" # tunnel origin envoy-external:443
+        serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

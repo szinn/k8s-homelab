@@ -17,6 +17,11 @@ spec:
         tag: 5.26.0
       url: oci://ghcr.io/grafana/helm-charts/grafana-operator
   values:
+    # Network-policy capabilities (allow only; see cilium/netpols)
+    podLabels:
+      uses.policy.home.arpa/kube-api: "true" # operator
+      uses.policy.home.arpa/internet: "true" # grafana.com dashboard downloads
+      serves.policy.home.arpa/monitoring: "true" # ServiceMonitor
     dashboard:
       enabled: true
     serviceMonitor:

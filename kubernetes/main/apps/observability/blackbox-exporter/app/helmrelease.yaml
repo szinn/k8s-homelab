@@ -18,6 +18,11 @@ spec:
       url: oci://ghcr.io/prometheus-community/charts/prometheus-blackbox-exporter
   values:
     fullnameOverride: blackbox-exporter
+    # Network-policy capabilities (allow only; see cilium/netpols)
+    pod:
+      labels:
+        serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
+        # Never enforced: probes LAN and cluster targets for Prometheus.
     securityContext:
       capabilities:
         add: ["NET_RAW"]

@@ -45,6 +45,12 @@ spec:
               namespace: network
 
       alertmanagerSpec:
+        # Network-policy capabilities (allow only; see cilium/netpols)
+        podMetadata:
+          labels:
+            uses.policy.home.arpa/internet: "true" # Discord notifications
+            serves.policy.home.arpa/envoy-internal: "true" # alerts.zinn.ca via envoy-internal
+            serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
         alertmanagerConfiguration:
           name: alertmanager
           global:
@@ -151,6 +157,11 @@ spec:
     #
     prometheusOperator:
       fullnameOverride: prometheus-operator
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      podLabels:
+        uses.policy.home.arpa/kube-api: "true" # operator
+        serves.policy.home.arpa/kube-api: "true" # admission webhook
+        serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
 
     prometheus:
       route:
@@ -162,6 +173,15 @@ spec:
             - name: envoy-internal
               namespace: network
       prometheusSpec:
+        # Network-policy capabilities (allow only; see cilium/netpols)
+        podMetadata:
+          labels:
+            uses.policy.home.arpa/kube-api: "true" # service discovery
+            uses.policy.home.arpa/alertmanager: "true" # alert delivery
+            serves.policy.home.arpa/envoy-internal: "true" # prometheus.zinn.ca via envoy-internal
+            serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
+          # Never enforced: the monitoring caller must reach every app,
+          # node and LAN host (see serves…/monitoring).
         enableAdminAPI: true
         enableFeatures:
           - memory-snapshot-on-shutdown

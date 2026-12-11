@@ -11,6 +11,9 @@ spec:
     name: app-template
   values:
     defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534

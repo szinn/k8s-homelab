@@ -10,6 +10,13 @@ spec:
     kind: OCIRepository
     name: app-template
   values:
+    defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        uses.policy.home.arpa/victoria-logs: "true" # -datasource.url
+        uses.policy.home.arpa/alertmanager: "true" # -notifier.url
+        uses.policy.home.arpa/kube-api: "true" # k8s-sidecar reads rule ConfigMaps
+        serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
     controllers:
       vmalert:
         # Log alert rules live next to each app in ConfigMaps labelled

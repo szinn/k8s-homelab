@@ -1,0 +1,49 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-prometheus
+specs:
+  - description: >-
+      Consumer side. uses.policy.home.arpa/prometheus=true pods (grafana, prometheus-adapter, kromgo) may reach
+      prometheus on 9090.
+    endpointSelector:
+      matchLabels:
+        uses.policy.home.arpa/prometheus: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: observability
+              app.kubernetes.io/name: prometheus
+        toPorts:
+          - ports:
+              - port: "9090"
+                protocol: TCP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the consumer reverse-NATed to the
+      # ClusterIP and is policy-checked as new ingress.
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: observability
+              app.kubernetes.io/name: prometheus
+  - description: Resource side. prometheus accepts labelled consumers on 9090.
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: observability
+        app.kubernetes.io/name: prometheus
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              uses.policy.home.arpa/prometheus: "true"
+        toPorts:
+          - ports:
+              - port: "9090"
+                protocol: TCP

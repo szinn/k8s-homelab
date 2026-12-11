@@ -3,6 +3,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - cap-uses-prometheus.yaml
+  - cap-uses-alertmanager.yaml
   - alertmanagerconfig.yaml
   - helmrelease.yaml
   - grafanadashboard.yaml

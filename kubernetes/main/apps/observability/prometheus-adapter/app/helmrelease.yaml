@@ -19,6 +19,11 @@ spec:
   values:
     # The chart default (--v=4) logs every HTTP request.
     logLevel: 2
+    # Network-policy capabilities (allow only; see cilium/netpols)
+    podLabels:
+      uses.policy.home.arpa/prometheus: "true" # metrics queries
+      uses.policy.home.arpa/kube-api: "true" # APIService backend
+      serves.policy.home.arpa/kube-api: "true" # metrics.k8s.io aggregation
     prometheus:
       url: http://prometheus-operated.observability.svc.cluster.local
     rules:

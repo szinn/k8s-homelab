@@ -53,6 +53,15 @@ spec:
       strategy:
         type: Recreate
       template:
+        metadata:
+          # Network-policy capabilities (allow only; see cilium/netpols)
+          labels:
+            uses.policy.home.arpa/prometheus: "true" # prometheus data source
+            uses.policy.home.arpa/alertmanager: "true" # alertmanager data source
+            uses.policy.home.arpa/victoria-logs: "true" # victoria-logs data source
+            uses.policy.home.arpa/envoy-internal: "true" # OIDC via auth.zinn.ca
+            serves.policy.home.arpa/envoy-internal: "true" # grafana.zinn.ca via envoy-internal
+            serves.policy.home.arpa/monitoring: "true" # ServiceMonitor
         spec:
           containers:
             - name: grafana
