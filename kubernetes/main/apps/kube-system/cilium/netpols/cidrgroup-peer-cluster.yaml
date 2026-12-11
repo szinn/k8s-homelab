@@ -1,0 +1,11 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumcidrgroup_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumCIDRGroup
+metadata:
+  name: peer-cluster
+spec:
+  # Nodes of the staging cluster. Its pods reach main LoadBalancers
+  # masqueraded to their node IP (e.g. staging pgadmin -> immich.zinn.ca).
+  externalCIDRs:
+    - 10.12.0.0/24 # staging cluster nodes

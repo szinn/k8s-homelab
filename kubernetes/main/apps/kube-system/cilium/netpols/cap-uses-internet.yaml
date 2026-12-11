@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-internet
+spec:
+  description: uses.policy.home.arpa/internet=true pods may reach public IPv4 (RFC1918 excluded).
+  endpointSelector:
+    matchLabels:
+      uses.policy.home.arpa/internet: "true"
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toCIDRSet:
+        - cidrGroupRef: internet

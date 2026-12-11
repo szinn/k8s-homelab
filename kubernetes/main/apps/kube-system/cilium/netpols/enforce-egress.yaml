@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: enforce-egress
+spec:
+  description: >-
+    enforce.policy.home.arpa/egress=true turns on egress default-deny. The pod
+    keeps DNS plus whatever its uses.* and group.* labels grant.
+  endpointSelector:
+    matchLabels:
+      enforce.policy.home.arpa/egress: "true"
+  egress:
+    - {}

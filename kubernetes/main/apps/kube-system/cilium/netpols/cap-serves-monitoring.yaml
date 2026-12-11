@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-serves-monitoring
+specs:
+  - description: >-
+      App side. serves.policy.home.arpa/monitoring=true pods accept scrapes and
+      probes from the monitoring stack on any port (ServiceMonitors, PodMonitors
+      and probe configs already decide which port).
+    endpointSelector:
+      matchLabels:
+        serves.policy.home.arpa/monitoring: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchExpressions:
+              - key: k8s:io.kubernetes.pod.namespace
+                operator: In
+                values: ["observability"]
+              - key: app.kubernetes.io/name
+                operator: In
+                values: ["prometheus", "gatus", "prometheus-blackbox-exporter"]
+  - description: Caller side. The monitoring stack may reach labelled pods.
+    endpointSelector:
+      matchExpressions:
+        - key: k8s:io.kubernetes.pod.namespace
+          operator: In
+          values: ["observability"]
+        - key: app.kubernetes.io/name
+          operator: In
+          values: ["prometheus", "gatus", "prometheus-blackbox-exporter"]
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              serves.policy.home.arpa/monitoring: "true"

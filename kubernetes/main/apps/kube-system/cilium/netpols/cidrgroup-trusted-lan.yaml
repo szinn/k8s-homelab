@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumcidrgroup_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumCIDRGroup
+metadata:
+  name: trusted-lan
+spec:
+  # LAN client subnets allowed to reach LoadBalancer services (redis, postgres).
+  # Cilium's LB runs in DSR mode, so clients keep their source IP.
+  externalCIDRs:
+    - 10.10.0.0/16 # servers VLAN
+    - 10.20.0.0/16 # trusted VLAN
+    - 10.21.0.0/16 # trusted VLAN

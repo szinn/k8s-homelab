@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-kube-api
+spec:
+  description: uses.policy.home.arpa/kube-api=true pods may reach the Kubernetes API server.
+  endpointSelector:
+    matchLabels:
+      uses.policy.home.arpa/kube-api: "true"
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toEntities:
+        - kube-apiserver
