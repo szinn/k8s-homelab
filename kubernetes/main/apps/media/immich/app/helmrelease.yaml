@@ -17,6 +17,14 @@ spec:
           secret.reloader.stakater.com/reload: immich-secret
           configmap.reloader.stakater.com/reload: immich-configmap
         pod:
+          # Network-policy capabilities (allow only; see cilium/netpols)
+          labels:
+            uses.policy.home.arpa/immich-db: "true" # immich CNPG
+            uses.policy.home.arpa/dragonfly: "true" # job queue / cache
+            uses.policy.home.arpa/internet: "true" # geocoding, map, updates
+            uses.policy.home.arpa/envoy-internal: "true" # OIDC via auth.zinn.ca
+            serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
+            serves.policy.home.arpa/monitoring: "true" # ServiceMonitor metrics-api
           enableServiceLinks: false
           securityContext:
             runAsUser: 2000
@@ -49,6 +57,9 @@ spec:
           secret.reloader.stakater.com/reload: immich-secret
           configmap.reloader.stakater.com/reload: immich-configmap
         pod:
+          # Network-policy capabilities (allow only; see cilium/netpols)
+          labels:
+            uses.policy.home.arpa/internet: "true" # model downloads
           enableServiceLinks: false
           securityContext:
             runAsUser: 2000

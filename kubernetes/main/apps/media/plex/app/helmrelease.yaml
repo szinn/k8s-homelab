@@ -76,6 +76,11 @@ spec:
               limits:
                 memory: 16Gi
     defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        uses.policy.home.arpa/internet: "true" # plex.tv, metadata, SSDP
+        serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
+        serves.policy.home.arpa/envoy-external: "true" # remote access via envoy-external
       resourceClaims:
         - name: gpu
           resourceClaimTemplateName: plex
