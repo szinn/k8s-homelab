@@ -72,6 +72,8 @@ spec:
         uses.policy.home.arpa/internet: "true" # Cloudflare edge (QUIC)
         uses.policy.home.arpa/envoy-external: "true" # tunnel origin envoy-external:443
         serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
