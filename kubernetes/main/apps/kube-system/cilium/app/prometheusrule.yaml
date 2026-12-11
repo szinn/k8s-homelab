@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cilium-rules
+spec:
+  groups:
+    - name: cilium.rules
+      rules:
+        - alert: CiliumPolicyDrops
+          expr: |-
+            sum by (source, destination) (
+              rate(hubble_drop_total{reason="POLICY_DENIED"}[5m])
+            ) > 0
+          for: 5m
+          annotations:
+            summary: >-
+              Network policy is dropping traffic from {{ $labels.source }} to {{ $labels.destination }}
+            description: |
+              Cilium dropped packets with POLICY_DENIED for 5 minutes
+              (source namespace {{ $labels.source }}, destination namespace {{ $labels.destination }}).
+              Usually a missing uses.policy.home.arpa/* or serves.policy.home.arpa/* label on an
+              enforced pod. Find the flows with:
+              hubble observe --verdict DROPPED --namespace {{ $labels.destination }}
+          labels:
+            severity: warning

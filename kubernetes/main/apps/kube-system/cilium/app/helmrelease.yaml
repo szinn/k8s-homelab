@@ -63,10 +63,14 @@ spec:
       enabled: false
 
     hubble:
+      # Larger flow ring buffer (per node) so `hubble observe --since` reaches
+      # back ~15–20 min during the network-policy rollout.
+      eventBufferCapacity: 65535
       metrics:
         enabled:
           - dns:query;ignoreAAAA
-          - drop
+          # Namespace context lets the policy-drop alert say where.
+          - drop:sourceContext=namespace;destinationContext=namespace
           - tcp
           - flow
           - port-distribution
