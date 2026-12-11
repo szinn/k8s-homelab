@@ -16,6 +16,8 @@ spec:
         uses.policy.home.arpa/postgres: "true" # CNPG postgres-19
         uses.policy.home.arpa/immich-db: "true" # immich CNPG (immich.zinn.ca)
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
+        enforce.policy.home.arpa/egress: "true" # DNS, both CNPG clusters, staging postgres (CNP)
+        enforce.policy.home.arpa/ingress: "true"
       dnsConfig:
         options:
           - name: ndots
