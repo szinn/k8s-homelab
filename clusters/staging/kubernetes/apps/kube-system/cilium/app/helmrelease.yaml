@@ -144,4 +144,8 @@ spec:
           - BPF
     socketLB:
       enabled: true
-      hostNamespaceOnly: true
+      # false: pods also get socket-level Service translation, so a pod's
+      # ClusterIP connections go straight to the backend and replies match
+      # conntrack. With true, ingress-enforced pods drop the SYN-ACK from a
+      # ClusterIP backend (network-policy rollout, 2026-12-11).
+      hostNamespaceOnly: false
