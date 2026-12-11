@@ -14,8 +14,10 @@ spec:
       # Network-policy capabilities (allow only; see cilium/netpols)
       labels:
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
-        # Enforcement (Phase 4a pilot): egress default-deny; keeps DNS
+        # Enforcement (Phase 4 pilot): egress keeps DNS; ingress keeps
+        # kubelet probes (host) and envoy-internal
         egress.policy.home.arpa/enforce: "true"
+        ingress.policy.home.arpa/enforce: "true"
     controllers:
       main:
         replicas: 3
