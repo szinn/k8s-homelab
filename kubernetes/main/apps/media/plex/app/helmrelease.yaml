@@ -81,6 +81,8 @@ spec:
         uses.policy.home.arpa/internet: "true" # plex.tv, metadata, SSDP
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
         serves.policy.home.arpa/envoy-external: "true" # remote access via envoy-external
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true" # + LAN players and uses…/plex (cap-uses-plex)
       resourceClaims:
         - name: gpu
           resourceClaimTemplateName: plex
