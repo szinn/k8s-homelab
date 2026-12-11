@@ -65,6 +65,8 @@ spec:
       # Network-policy capabilities (allow only; see cilium/netpols)
       labels:
         serves.policy.home.arpa/envoy-internal: "true" # sync API via envoy-internal
+        enforce.policy.home.arpa/egress: "true" # sqlite on its PVC: DNS only
+        enforce.policy.home.arpa/ingress: "true"
       securityContext:
         runAsNonRoot: true
         runAsUser: 2000
