@@ -15,6 +15,8 @@ spec:
       labels:
         uses.policy.home.arpa/internet: "true" # icon fetches
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
       securityContext:
         runAsNonRoot: true
         runAsUser: 2000
