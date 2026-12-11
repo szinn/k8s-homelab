@@ -15,8 +15,10 @@ spec:
       labels:
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
         uses.policy.home.arpa/internet: "true" # icon fetches (raw.githubusercontent.com) at startup
-        # Enforcement (Phase 5): egress default-deny; keeps DNS
+        # Enforcement (Phase 5): egress keeps DNS; ingress keeps kubelet
+        # probes (host) and envoy-internal
         egress.policy.home.arpa/enforce: "true"
+        ingress.policy.home.arpa/enforce: "true"
       securityContext:
         runAsNonRoot: true
         runAsUser: 2000
