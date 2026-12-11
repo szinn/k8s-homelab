@@ -21,8 +21,9 @@ specs:
               - port: "5432"
                 protocol: TCP
   - description: >-
-      Resource side. CNPG instances accept labelled consumers, replication
-      from other instances, and the CNPG operator's status checks.
+      Resource side. CNPG instances accept labelled consumers, trusted LAN
+      clients (via the postgres LoadBalancer, postgres.test.zinn.ca),
+      replication from other instances, and the CNPG operator's status checks.
     endpointSelector:
       matchLabels:
         cnpg.io/podRole: instance
@@ -30,6 +31,12 @@ specs:
       egress: false
       ingress: false
     ingress:
+      - fromCIDRSet:
+          - cidrGroupRef: trusted-lan
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
       - fromEndpoints:
           - matchLabels:
               uses.policy.home.arpa/postgres: "true"
