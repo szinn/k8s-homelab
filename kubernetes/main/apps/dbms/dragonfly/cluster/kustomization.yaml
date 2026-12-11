@@ -7,6 +7,5 @@ resources:
   # Network-policy resource capability (cluster-scoped)
   - cap-uses-dragonfly.yaml
   - cluster.yaml
-  - networkpolicy.yaml
   - podmonitor.yaml
   - grafanadashboard.yaml
