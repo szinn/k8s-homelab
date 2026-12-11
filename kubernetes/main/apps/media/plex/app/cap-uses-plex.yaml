@@ -1,0 +1,62 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-plex
+specs:
+  - description: >-
+      Consumer side. uses.policy.home.arpa/plex=true pods (the *arrs, which
+      tell Plex to refresh its library after an import) may reach Plex on
+      32400.
+    endpointSelector:
+      matchLabels:
+        uses.policy.home.arpa/plex: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: media
+              app.kubernetes.io/name: plex
+              app.kubernetes.io/controller: plex
+        toPorts:
+          - ports:
+              - port: "32400"
+                protocol: TCP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the consumer reverse-NATed to the
+      # ClusterIP/LB IP and is policy-checked as new ingress.
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: media
+              app.kubernetes.io/name: plex
+              app.kubernetes.io/controller: plex
+  - description: >-
+      Resource side. Plex accepts labelled consumers and trusted LAN clients
+      (TVs and players, via the plex LoadBalancer 10.11.1.14) on 32400.
+      Remote access goes through envoy-external (serves…/envoy-external).
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: media
+        app.kubernetes.io/name: plex
+        app.kubernetes.io/controller: plex
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              uses.policy.home.arpa/plex: "true"
+        toPorts:
+          - ports:
+              - port: "32400"
+                protocol: TCP
+      - fromCIDRSet:
+          - cidrGroupRef: trusted-lan
+        toPorts:
+          - ports:
+              - port: "32400"
+                protocol: TCP

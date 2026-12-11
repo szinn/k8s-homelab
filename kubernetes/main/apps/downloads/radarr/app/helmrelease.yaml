@@ -26,6 +26,7 @@ spec:
       labels:
         group.policy.home.arpa/downloads: "true" # talk to the rest of the stack
         uses.policy.home.arpa/internet: "true" # indexers, metadata
+        uses.policy.home.arpa/plex: "true" # library refresh after import
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
         serves.policy.home.arpa/homepage-widgets: "true" # homepage widget target
       securityContext:
