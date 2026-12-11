@@ -41,6 +41,8 @@ spec:
     # Mover Job pods can't be labelled (SnapshotPolicy has no label field).
     podLabels: # controller
       uses.policy.home.arpa/kube-api: "true"
+      enforce.policy.home.arpa/egress: "true"
+      enforce.policy.home.arpa/ingress: "true"
     podSecurityContext:
       runAsUser: 2000
       runAsGroup: 2000
@@ -54,11 +56,17 @@ spec:
     webhook:
       podLabels:
         uses.policy.home.arpa/kube-api: "true" # found by the soak
+        enforce.policy.home.arpa/egress: "true"
+        # No ingress enforcement: the API server calls the webhook from every
+        # control-plane node (remote-node + kube-apiserver), and failurePolicy
+        # is Fail. Webhook ingress is Phase 7.
     ui:
       enabled: true
       podLabels:
         uses.policy.home.arpa/kube-api: "true"
         serves.policy.home.arpa/envoy-internal: "true" # also allowed by the chart NetworkPolicy
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
       auth:
         anonymous:
           enabled: true
