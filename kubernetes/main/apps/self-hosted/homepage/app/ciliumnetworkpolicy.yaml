@@ -1,0 +1,59 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: homepage
+spec:
+  description: >-
+    homepage widgets call LAN hosts directly. Only homepage needs these, so a
+    per-app policy lists the exact host/port pairs seen in the 2026-12-11
+    soak instead of a general LAN capability. Addresses are what the pod
+    resolves (styx is 10.11.0.1 from inside the cluster). Update this when a
+    widget target changes in configuration.yaml. Allow only.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: homepage
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    # ragnar, hades, pikvm, styx
+    - toCIDR:
+        - 10.10.0.2/32
+        - 10.10.0.3/32
+        - 10.10.0.5/32
+        - 10.11.0.1/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # ares
+    - toCIDR:
+        - 10.10.0.4/32
+      toPorts:
+        - ports:
+            - port: "8006"
+              protocol: TCP
+    # artemis and apollo :3000
+    - toCIDR:
+        - 10.0.0.8/32
+        - 10.0.0.10/32
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    # artemis :8443 (gatus.zinn.tech)
+    - toCIDR:
+        - 10.0.0.8/32
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
+    # rook.test.zinn.ca (staging envoy-internal)
+    - toCIDR:
+        - 10.12.1.21/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

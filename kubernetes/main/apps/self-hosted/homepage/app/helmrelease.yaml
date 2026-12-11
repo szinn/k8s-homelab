@@ -18,6 +18,8 @@ spec:
         uses.policy.home.arpa/homepage-widgets: "true" # widgets call downloads apps directly
         uses.policy.home.arpa/internet: "true" # widgets / icons
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
+        enforce.policy.home.arpa/egress: "true" # + LAN widget hosts (CNP)
+        enforce.policy.home.arpa/ingress: "true"
     controllers:
       homepage:
         replicas: 1
