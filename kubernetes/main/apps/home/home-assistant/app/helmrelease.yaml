@@ -10,6 +10,15 @@ spec:
     kind: OCIRepository
     name: app-template
   values:
+    defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        uses.policy.home.arpa/internet: "true" # cloud integrations, updates
+        serves.policy.home.arpa/envoy-internal: "true" # home / ha-code via envoy-internal
+        serves.policy.home.arpa/envoy-external: "true" # home.zinn.ca via envoy-external
+        serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / PodMonitor /api/prometheus
+        # No enforce labels: Multus (iot net) plus LAN devices (Sonos :1400,
+        # printers, prusa, routers) aren't modelled; enforcement is deferred.
     controllers:
       home-assistant:
         type: statefulset
