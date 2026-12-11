@@ -20,6 +20,14 @@ specs:
           - ports:
               - port: "5432"
                 protocol: TCP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the consumer reverse-NATed to the
+      # ClusterIP/LB IP and is policy-checked as new ingress. Allow it from
+      # the resource so ingress-enforced consumers keep working.
+      - fromEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
   - description: >-
       Resource side. CNPG instances accept labelled consumers, trusted LAN
       clients (via the postgres LoadBalancer, postgres.test.zinn.ca),

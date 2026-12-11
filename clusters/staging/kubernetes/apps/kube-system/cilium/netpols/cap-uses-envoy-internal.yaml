@@ -28,6 +28,15 @@ specs:
                 protocol: TCP
               - port: "10443"
                 protocol: UDP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the consumer reverse-NATed to the
+      # ClusterIP/LB IP and is policy-checked as new ingress. Allow it from
+      # the resource so ingress-enforced consumers keep working.
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: network
+              gateway.networking.k8s.io/gateway-name: envoy-internal
   - description: Resource side. envoy-internal accepts labelled pods on its listener ports.
     endpointSelector:
       matchLabels:

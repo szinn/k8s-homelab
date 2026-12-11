@@ -21,6 +21,15 @@ specs:
           - ports:
               - port: "6379"
                 protocol: TCP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the consumer reverse-NATed to the
+      # ClusterIP/LB IP and is policy-checked as new ingress. Allow it from
+      # the resource so ingress-enforced consumers keep working.
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: dbms
+              app.kubernetes.io/name: dragonfly
   - description: >-
       Resource side. Dragonfly accepts labelled consumers and trusted LAN
       clients (via the LoadBalancer) on 6379, and the operator and its own
