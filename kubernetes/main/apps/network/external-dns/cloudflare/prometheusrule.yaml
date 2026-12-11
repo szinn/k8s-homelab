@@ -10,10 +10,12 @@ spec:
       rules:
         - alert: ExternalDNSStale
           expr: |
-            time() - external_dns_controller_last_sync_timestamp_seconds > 60
+            # Sync runs every minute (--interval=1m); allow 2.5 intervals so a
+            # slightly late sync doesn't trip it.
+            time() - external_dns_controller_last_sync_timestamp_seconds > 150
           for: 5m
           annotations:
             summary: >-
-              ExternalDNS ({{ $labels.job }}) has not synced successfully in the last five minutes
+              ExternalDNS ({{ $labels.job }}) has had no successful sync for over 150 seconds, for five minutes
           labels:
             severity: critical
