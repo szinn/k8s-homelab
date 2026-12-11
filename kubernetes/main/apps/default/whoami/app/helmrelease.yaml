@@ -15,7 +15,8 @@ spec:
       labels:
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
         serves.policy.home.arpa/envoy-external: "true" # public route via envoy-external
-        enforce.policy.home.arpa/egress: "true" # Phase 4 pilot: no egress besides DNS
+        enforce.policy.home.arpa/egress: "true" # no egress besides DNS
+        enforce.policy.home.arpa/ingress: "true" # only envoy-internal/external and kubelet probes
     controllers:
       whoami:
         replicas: 1
