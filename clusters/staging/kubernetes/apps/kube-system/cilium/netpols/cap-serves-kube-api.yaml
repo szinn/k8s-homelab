@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-serves-kube-api
+specs:
+  - description: >-
+      Webhook side. serves.policy.home.arpa/kube-api=true pods (admission and
+      conversion webhooks, aggregated APIs) accept traffic from the API server
+      on any port (the webhook Service decides the port). On Talos the API
+      server is host-network on every control-plane node; the kube-apiserver
+      entity covers both the local (host) and remote (remote-node) forms.
+    endpointSelector:
+      matchLabels:
+        serves.policy.home.arpa/kube-api: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEntities:
+          - kube-apiserver

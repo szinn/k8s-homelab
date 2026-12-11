@@ -15,4 +15,5 @@ resources:
   - cap-uses-kube-api.yaml
   - cap-uses-envoy-internal.yaml
   - cap-serves-envoy-internal.yaml
+  - cap-serves-kube-api.yaml
   - cap-serves-monitoring.yaml

@@ -56,10 +56,9 @@ spec:
     webhook:
       podLabels:
         uses.policy.home.arpa/kube-api: "true" # found by the soak
+        serves.policy.home.arpa/kube-api: "true" # API server → :8443 (failurePolicy Fail)
         enforce.policy.home.arpa/egress: "true"
-        # No ingress enforcement: the API server calls the webhook from every
-        # control-plane node (remote-node + kube-apiserver), and failurePolicy
-        # is Fail. Webhook ingress is Phase 7.
+        enforce.policy.home.arpa/ingress: "true"
     ui:
       enabled: true
       podLabels:
