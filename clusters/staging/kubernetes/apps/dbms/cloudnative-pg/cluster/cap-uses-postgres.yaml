@@ -30,7 +30,8 @@ specs:
               cnpg.io/podRole: instance
   - description: >-
       Resource side. CNPG instances accept labelled consumers, trusted LAN
-      clients (via the postgres LoadBalancer, postgres.test.zinn.ca),
+      clients and main-cluster nodes (peer-cluster; main pods arrive
+      masqueraded) via the postgres LoadBalancer, postgres.test.zinn.ca,
       replication from other instances, and the CNPG operator's status checks.
     endpointSelector:
       matchLabels:
@@ -41,6 +42,7 @@ specs:
     ingress:
       - fromCIDRSet:
           - cidrGroupRef: trusted-lan
+          - cidrGroupRef: peer-cluster
         toPorts:
           - ports:
               - port: "5432"

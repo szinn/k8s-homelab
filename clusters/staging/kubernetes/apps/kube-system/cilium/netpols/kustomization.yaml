@@ -6,6 +6,7 @@ resources:
   # Always-on
   - cidrgroup-internet.yaml
   - cidrgroup-trusted-lan.yaml
+  - cidrgroup-peer-cluster.yaml
   - allow-dns.yaml
   # Enforcement switches (the only policies that can block)
   - enforce-egress.yaml
