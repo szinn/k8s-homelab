@@ -1,0 +1,33 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: alloy
+spec:
+  description: >-
+    alloy clustering: the DaemonSet's peers gossip with each other on the
+    HTTP port 12345 (directly and via the alloy-cluster headless Service).
+    Same-app traffic, so a per-app policy. Allow only.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: alloy
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: alloy
+      toPorts:
+        - ports:
+            - port: "12345"
+              protocol: TCP
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: alloy
+      toPorts:
+        - ports:
+            - port: "12345"
+              protocol: TCP
