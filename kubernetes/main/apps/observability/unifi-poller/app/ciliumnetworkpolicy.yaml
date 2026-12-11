@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: unifi-poller
+spec:
+  description: >-
+    unifi-poller polls the UniFi controller on styx (styx.zinn.tech,
+    10.11.0.1 as the pod resolves it) on 443. One caller and one LAN
+    target, so a per-app policy rather than a capability. Allow only.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: unifi-poller
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toCIDR:
+        - 10.11.0.1/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

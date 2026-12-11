@@ -22,6 +22,8 @@ spec:
     podLabels:
       uses.policy.home.arpa/kube-api: "true" # watches cluster objects
       serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
+      enforce.policy.home.arpa/egress: "true"
+      enforce.policy.home.arpa/ingress: "true"
     prometheus:
       monitor:
         enabled: true

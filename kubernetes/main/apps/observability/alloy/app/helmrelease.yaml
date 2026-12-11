@@ -46,6 +46,8 @@ spec:
         uses.policy.home.arpa/kube-api: "true" # pod / log discovery
         uses.policy.home.arpa/victoria-logs: "true" # log shipping
         serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
       podAnnotations:
         configmap.reloader.stakater.com/reload: alloy-configmap
       # Run on the control-plane nodes too, so their pods' logs are collected.

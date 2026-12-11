@@ -87,6 +87,8 @@ spec:
     podLabels:
       uses.policy.home.arpa/prometheus: "true" # badge queries
       serves.policy.home.arpa/envoy-external: "true" # public badges via envoy-external
+      enforce.policy.home.arpa/egress: "true"
+      enforce.policy.home.arpa/ingress: "true"
     httpRoute:
       enabled: true
       annotations:

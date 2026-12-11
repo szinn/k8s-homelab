@@ -24,6 +24,8 @@ spec:
       uses.policy.home.arpa/prometheus: "true" # metrics queries
       uses.policy.home.arpa/kube-api: "true" # APIService backend
       serves.policy.home.arpa/kube-api: "true" # metrics.k8s.io aggregation
+      enforce.policy.home.arpa/egress: "true"
+      enforce.policy.home.arpa/ingress: "true"
     prometheus:
       url: http://prometheus-operated.observability.svc.cluster.local
     rules:

@@ -23,6 +23,8 @@ spec:
       podLabels:
         serves.policy.home.arpa/envoy-internal: "true" # UI via envoy-internal
         serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
       persistentVolume:
         storageClassName: ceph-block
         size: 20Gi

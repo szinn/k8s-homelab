@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: grafana-operator
+specs:
+  # Same-app traffic: grafana-operator manages the Grafana instance through
+  # its HTTP API (grafana-service :3000). Per-app, not a capability: one
+  # caller, one target. Allow only.
+  - description: Operator side. grafana-operator may reach Grafana on 3000.
+    endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: grafana-operator
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              app: grafana
+        toPorts:
+          - ports:
+              - port: "3000"
+                protocol: TCP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the caller reverse-NATed to the
+      # ClusterIP and is policy-checked as new ingress.
+      - fromEndpoints:
+          - matchLabels:
+              app: grafana
+  - description: Grafana side. Accepts grafana-operator on 3000.
+    endpointSelector:
+      matchLabels:
+        app: grafana
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              app.kubernetes.io/name: grafana-operator
+        toPorts:
+          - ports:
+              - port: "3000"
+                protocol: TCP

@@ -6,3 +6,4 @@ resources:
   - grafanadashboard.yaml
   - secrets.yaml
   - helmrelease.yaml
+  - ciliumnetworkpolicy.yaml

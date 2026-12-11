@@ -63,6 +63,8 @@ spec:
             uses.policy.home.arpa/internet: "true" # grafana.com dashboards, gravatar
             serves.policy.home.arpa/envoy-internal: "true" # grafana.zinn.ca via envoy-internal
             serves.policy.home.arpa/monitoring: "true" # ServiceMonitor
+            enforce.policy.home.arpa/egress: "true"
+            enforce.policy.home.arpa/ingress: "true"
         spec:
           containers:
             - name: grafana

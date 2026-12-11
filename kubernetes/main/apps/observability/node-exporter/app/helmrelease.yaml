@@ -21,6 +21,8 @@ spec:
     # Network-policy capabilities (allow only; see cilium/netpols)
     podLabels:
       serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / scrapes
+      enforce.policy.home.arpa/egress: "true"
+      enforce.policy.home.arpa/ingress: "true"
     # Chart v6 sets these in defaultArgs and appends extraArgs; node-exporter rejects repeated flags
     defaultArgs:
       - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/.+|var/lib/containerd/.+|run/credentials/.+)($|/)
