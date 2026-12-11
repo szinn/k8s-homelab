@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - secrets.yaml
   - helmrelease.yaml
+  - ciliumnetworkpolicy.yaml
 configMapGenerator:
   - name: servers-json
     files:

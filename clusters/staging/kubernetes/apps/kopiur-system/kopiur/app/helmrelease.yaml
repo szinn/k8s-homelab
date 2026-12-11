@@ -38,7 +38,6 @@ spec:
           matchLabels:
             dashboards: grafana
     # Network-policy capabilities (allow only; see cilium/netpols).
-    # Webhook: no labels; its only traffic is from the API server (host).
     # Mover Job pods can't be labelled (SnapshotPolicy has no label field).
     podLabels: # controller
       uses.policy.home.arpa/kube-api: "true"
@@ -52,6 +51,9 @@ spec:
         cpu: 100m
       limits:
         memory: 2Gi
+    webhook:
+      podLabels:
+        uses.policy.home.arpa/kube-api: "true" # found by the soak
     ui:
       enabled: true
       podLabels:
