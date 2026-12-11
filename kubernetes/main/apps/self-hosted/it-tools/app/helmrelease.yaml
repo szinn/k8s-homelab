@@ -11,6 +11,10 @@ spec:
     name: app-template
 
   values:
+    defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
     controllers:
       it-tools:
         replicas: 1

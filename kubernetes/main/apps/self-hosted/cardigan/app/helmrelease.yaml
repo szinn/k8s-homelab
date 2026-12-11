@@ -11,6 +11,9 @@ spec:
     name: app-template
   values:
     defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        uses.policy.home.arpa/internet: "true" # CardDAV: Fastmail, iCloud
       dnsConfig:
         options:
           - name: ndots

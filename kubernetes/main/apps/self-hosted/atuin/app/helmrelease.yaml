@@ -62,6 +62,9 @@ spec:
               limits:
                 memory: 256Mi
     defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        serves.policy.home.arpa/envoy-internal: "true" # sync API via envoy-internal
       securityContext:
         runAsNonRoot: true
         runAsUser: 2000

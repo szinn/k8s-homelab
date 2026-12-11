@@ -10,6 +10,13 @@ spec:
     kind: OCIRepository
     name: app-template
   values:
+    defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        uses.policy.home.arpa/kube-api: "true" # cluster mode / service discovery
+        uses.policy.home.arpa/envoy-internal: "true" # widgets call apps by hostname
+        uses.policy.home.arpa/internet: "true" # widgets / icons
+        serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
     controllers:
       homepage:
         replicas: 1
