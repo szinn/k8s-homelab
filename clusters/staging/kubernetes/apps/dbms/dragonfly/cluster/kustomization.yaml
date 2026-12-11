@@ -6,5 +6,4 @@ namespace: dragonfly-operator-system
 resources:
   - cap-uses-dragonfly.yaml
   - cluster.yaml
-  - networkpolicy.yaml
   - podmonitor.yaml

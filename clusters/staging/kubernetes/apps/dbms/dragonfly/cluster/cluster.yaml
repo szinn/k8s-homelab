@@ -7,6 +7,8 @@ metadata:
 spec:
   labels:
     dragonflydb.io/cluster: dragonfly
+    # Ingress default-deny; cap-uses-dragonfly says what is allowed.
+    enforce.policy.home.arpa/ingress: "true"
   image: docker.dragonflydb.io/dragonflydb/dragonfly:v2.2.0@sha256:563b19c32763003629516770f6123fbd04b18eaa4946d24f51394a9239652dfa
   replicas: 3
   args:
