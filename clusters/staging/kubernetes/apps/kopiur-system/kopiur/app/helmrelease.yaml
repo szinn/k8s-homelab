@@ -37,6 +37,11 @@ spec:
         grafanaOperator:
           matchLabels:
             dashboards: grafana
+    # Network-policy capabilities (allow only; see cilium/netpols).
+    # Webhook: no labels; its only traffic is from the API server (host).
+    # Mover Job pods can't be labelled (SnapshotPolicy has no label field).
+    podLabels: # controller
+      uses.policy.home.arpa/kube-api: "true"
     podSecurityContext:
       runAsUser: 2000
       runAsGroup: 2000
@@ -49,6 +54,9 @@ spec:
         memory: 2Gi
     ui:
       enabled: true
+      podLabels:
+        uses.policy.home.arpa/kube-api: "true"
+        serves.policy.home.arpa/envoy-internal: "true" # also allowed by the chart NetworkPolicy
       auth:
         anonymous:
           enabled: true
