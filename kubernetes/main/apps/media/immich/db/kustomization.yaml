@@ -10,6 +10,8 @@ resources:
   - helmrelease.yaml
   - secrets.yaml
   - service.yaml
+  # Network-policy resource capability (cluster-scoped)
+  - cap-uses-immich-db.yaml
 labels:
   - pairs:
       app.kubernetes.io/name: immich

@@ -1,0 +1,143 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-postgres
+specs:
+  # Shared CNPG clusters = every CNPG cluster except dedicated ones, which have
+  # their own capability (immich: media/immich/db/cap-uses-immich-db.yaml).
+  # Add a dedicated cluster's name to the NotIn lists below.
+  - description: >-
+      Consumer side. uses.policy.home.arpa/postgres=true pods may reach the
+      shared CNPG instances on 5432.
+    endpointSelector:
+      matchLabels:
+        uses.policy.home.arpa/postgres: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
+            matchExpressions:
+              - key: cnpg.io/cluster
+                operator: NotIn
+                values: ["immich"]
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the consumer reverse-NATed to the
+      # ClusterIP/LB IP and is policy-checked as new ingress. Allow it from
+      # the resource so ingress-enforced consumers keep working.
+      - fromEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
+            matchExpressions:
+              - key: cnpg.io/cluster
+                operator: NotIn
+                values: ["immich"]
+  - description: >-
+      Resource side. Shared CNPG instances accept labelled consumers and
+      trusted LAN clients (via the postgres LoadBalancer, 10.11.1.10) on 5432.
+    endpointSelector:
+      matchLabels:
+        cnpg.io/podRole: instance
+      matchExpressions:
+        - key: cnpg.io/cluster
+          operator: NotIn
+          values: ["immich"]
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              uses.policy.home.arpa/postgres: "true"
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+      - fromCIDRSet:
+          - cidrGroupRef: trusted-lan
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+  - description: >-
+      CNPG internals, every cluster (shared and dedicated): replication from
+      other instances on 5432 and the CNPG operator's status checks on 8000.
+    endpointSelector:
+      matchLabels:
+        cnpg.io/podRole: instance
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: dbms
+              app.kubernetes.io/name: cloudnative-pg
+        toPorts:
+          - ports:
+              - port: "8000"
+                protocol: TCP
+  - description: >-
+      CNPG internals, reply side, every cluster. Replicas and CNPG Jobs (join,
+      initdb) reach the primary through the <cluster>-rw ClusterIP. With
+      socketLB.hostNamespaceOnly=true the primary's reply arrives
+      reverse-NATed and is checked as new ingress, so accept traffic from the
+      instances on any port.
+    endpointSelector:
+      matchExpressions:
+        - key: cnpg.io/cluster
+          operator: Exists
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
+  - description: CNPG internals, egress side (replication, operator status checks).
+    endpointSelector:
+      matchLabels:
+        cnpg.io/podRole: instance
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+  - description: CNPG operator may reach instance status endpoints.
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: dbms
+        app.kubernetes.io/name: cloudnative-pg
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
+        toPorts:
+          - ports:
+              - port: "8000"
+                protocol: TCP

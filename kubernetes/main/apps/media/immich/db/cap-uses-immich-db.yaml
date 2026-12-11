@@ -1,0 +1,65 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-immich-db
+specs:
+  # immich's dedicated CNPG cluster. It is excluded from cap-uses-postgres,
+  # so only pods labelled uses.policy.home.arpa/immich-db reach it. CNPG
+  # internals (replication, operator, reply side) are in cap-uses-postgres.
+  - description: >-
+      Consumer side. uses.policy.home.arpa/immich-db=true pods may reach the
+      immich CNPG instances on 5432.
+    endpointSelector:
+      matchLabels:
+        uses.policy.home.arpa/immich-db: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: media
+              cnpg.io/cluster: immich
+              cnpg.io/podRole: instance
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the consumer reverse-NATed to the
+      # ClusterIP/LB IP and is policy-checked as new ingress.
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: media
+              cnpg.io/cluster: immich
+              cnpg.io/podRole: instance
+  - description: >-
+      Resource side. immich instances accept labelled consumers, trusted LAN
+      clients and staging-cluster nodes (peer-cluster; staging pgadmin arrives
+      masqueraded) via the immich-db LoadBalancer (immich.zinn.ca, 10.11.1.19).
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: media
+        cnpg.io/cluster: immich
+        cnpg.io/podRole: instance
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              uses.policy.home.arpa/immich-db: "true"
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+      - fromCIDRSet:
+          - cidrGroupRef: trusted-lan
+          - cidrGroupRef: peer-cluster
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP

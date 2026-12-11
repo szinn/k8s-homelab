@@ -4,6 +4,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: dragonfly-operator-system
 resources:
+  # Network-policy resource capability (cluster-scoped)
+  - cap-uses-dragonfly.yaml
   - cluster.yaml
   - networkpolicy.yaml
   - podmonitor.yaml

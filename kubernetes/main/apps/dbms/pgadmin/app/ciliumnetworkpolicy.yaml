@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pgadmin
+spec:
+  description: >-
+    pgadmin may reach the staging cluster's postgres LoadBalancer
+    (postgres.test.zinn.ca, 10.12.1.10) on 5432, for its servers.json entry.
+    One caller, so a per-app policy rather than a capability. Allow only.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: pgadmin
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toCIDR:
+        - 10.12.1.10/32
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

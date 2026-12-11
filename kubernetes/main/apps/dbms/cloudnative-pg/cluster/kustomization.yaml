@@ -6,3 +6,5 @@ resources:
   - cluster-19.yaml
   - service.yaml
   - podmonitor.yaml
+  # Network-policy resource capability (cluster-scoped)
+  - cap-uses-postgres.yaml
