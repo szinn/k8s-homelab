@@ -6,10 +6,10 @@ metadata:
   name: enforce-egress
 spec:
   description: >-
-    egress.policy.home.arpa/enforce=true turns on egress default-deny. The pod
+    enforce.policy.home.arpa/egress=true turns on egress default-deny. The pod
     keeps DNS plus whatever its uses.* and group.* labels grant.
   endpointSelector:
     matchLabels:
-      egress.policy.home.arpa/enforce: "true"
+      enforce.policy.home.arpa/egress: "true"
   egress:
     - {}

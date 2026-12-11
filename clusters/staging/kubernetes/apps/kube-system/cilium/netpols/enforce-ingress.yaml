@@ -6,12 +6,12 @@ metadata:
   name: enforce-ingress
 spec:
   description: >-
-    ingress.policy.home.arpa/enforce=true turns on ingress default-deny. The
+    enforce.policy.home.arpa/ingress=true turns on ingress default-deny. The
     pod keeps kubelet probes (host) plus whatever its serves.*, group.* and
     resource capabilities grant.
   endpointSelector:
     matchLabels:
-      ingress.policy.home.arpa/enforce: "true"
+      enforce.policy.home.arpa/ingress: "true"
   ingress:
     - fromEntities:
         - host

@@ -16,8 +16,8 @@ spec:
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
         # Enforcement (Phase 4 pilot): egress keeps DNS; ingress keeps
         # kubelet probes (host) and envoy-internal
-        egress.policy.home.arpa/enforce: "true"
-        ingress.policy.home.arpa/enforce: "true"
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
     controllers:
       main:
         replicas: 3

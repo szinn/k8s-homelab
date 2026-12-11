@@ -17,8 +17,8 @@ spec:
         uses.policy.home.arpa/internet: "true" # icon fetches (raw.githubusercontent.com) at startup
         # Enforcement (Phase 5): egress keeps DNS; ingress keeps kubelet
         # probes (host) and envoy-internal
-        egress.policy.home.arpa/enforce: "true"
-        ingress.policy.home.arpa/enforce: "true"
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
       securityContext:
         runAsNonRoot: true
         runAsUser: 2000

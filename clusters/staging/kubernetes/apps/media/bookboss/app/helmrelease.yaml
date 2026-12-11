@@ -18,8 +18,8 @@ spec:
         uses.policy.home.arpa/postgres: "true" # CNPG postgres-19
         uses.policy.home.arpa/internet: "true" # metadata providers (Hardcover, Google Books)
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
-        egress.policy.home.arpa/enforce: "true"
-        ingress.policy.home.arpa/enforce: "true"
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
       dnsConfig:
         options:
           - name: ndots
