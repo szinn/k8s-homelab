@@ -14,7 +14,9 @@ spec:
       # Network-policy capabilities (allow only; see cilium/netpols)
       labels:
         uses.policy.home.arpa/postgres: "true" # CNPG postgres-19
-        serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
+        serves.policy.home.arpa/envoy-internal: "true" # web :8080, MCP :8090, gRPC :9090 via envoy-internal
+        enforce.policy.home.arpa/egress: "true" # DNS + postgres-19 only
+        enforce.policy.home.arpa/ingress: "true"
     controllers:
       issueboss:
         strategy: Recreate
