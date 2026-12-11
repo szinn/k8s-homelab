@@ -16,6 +16,8 @@ spec:
         group.policy.home.arpa/downloads: "true" # talk to the rest of the stack
         uses.policy.home.arpa/internet: "true" # VPN (gluetun)
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
     controllers:
       qbittorrent:
         type: statefulset

@@ -83,6 +83,8 @@ spec:
         uses.policy.home.arpa/plex: "true" # Plex server via plex.media.svc :32400
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
         serves.policy.home.arpa/homepage-widgets: "true" # homepage widget target
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
       securityContext:
         runAsNonRoot: true
         runAsUser: 2000

@@ -29,6 +29,8 @@ spec:
       group.policy.home.arpa/downloads: "true" # syncs profiles into sonarr/radarr
       uses.policy.home.arpa/internet: "true" # TRaSH guides (GitHub)
       serves.policy.home.arpa/monitoring: "true" # ServiceMonitor
+      enforce.policy.home.arpa/egress: "true"
+      enforce.policy.home.arpa/ingress: "true"
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     serviceMonitor:
