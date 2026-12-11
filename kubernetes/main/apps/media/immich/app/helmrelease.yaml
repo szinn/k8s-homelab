@@ -213,7 +213,7 @@ spec:
         size: 50Gi
         advancedMounts:
           machine-learning:
-            machine-learning:
+            immich-machine-learning:
               - path: /cache
                 subPath: cache
               - path: /.cache
