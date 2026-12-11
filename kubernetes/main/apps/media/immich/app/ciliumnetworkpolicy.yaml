@@ -1,0 +1,53 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: immich
+specs:
+  # Same-app traffic: immich-server calls machine-learning on 3003
+  # (IMMICH_MACHINE_LEARNING_URL). Per-app, not a group: only this one
+  # direction and port. Select by app.kubernetes.io/controller; the immich
+  # CNPG pods share app.kubernetes.io/name=immich. Allow only.
+  - description: Server side. immich-server may reach machine-learning on 3003.
+    endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: immich
+        app.kubernetes.io/controller: server
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              app.kubernetes.io/name: immich
+              app.kubernetes.io/controller: machine-learning
+        toPorts:
+          - ports:
+              - port: "3003"
+                protocol: TCP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the caller reverse-NATed to the
+      # ClusterIP and is policy-checked as new ingress.
+      - fromEndpoints:
+          - matchLabels:
+              app.kubernetes.io/name: immich
+              app.kubernetes.io/controller: machine-learning
+  - description: Machine-learning side. Accepts immich-server on 3003.
+    endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: immich
+        app.kubernetes.io/controller: machine-learning
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              app.kubernetes.io/name: immich
+              app.kubernetes.io/controller: server
+        toPorts:
+          - ports:
+              - port: "3003"
+                protocol: TCP

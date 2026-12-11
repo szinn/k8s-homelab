@@ -25,6 +25,8 @@ spec:
             uses.policy.home.arpa/envoy-internal: "true" # OIDC via auth.zinn.ca
             serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
             serves.policy.home.arpa/monitoring: "true" # ServiceMonitor metrics-api
+            enforce.policy.home.arpa/egress: "true"
+            enforce.policy.home.arpa/ingress: "true"
           enableServiceLinks: false
           securityContext:
             runAsUser: 2000
@@ -60,6 +62,8 @@ spec:
           # Network-policy capabilities (allow only; see cilium/netpols)
           labels:
             uses.policy.home.arpa/internet: "true" # model downloads
+            enforce.policy.home.arpa/egress: "true"
+            enforce.policy.home.arpa/ingress: "true"
           enableServiceLinks: false
           securityContext:
             runAsUser: 2000

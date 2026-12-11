@@ -6,6 +6,7 @@ resources:
   - secrets.yaml
   - immich-nfs.yaml
   - helmrelease.yaml
+  - ciliumnetworkpolicy.yaml
 labels:
   - pairs:
       app.kubernetes.io/name: immich
