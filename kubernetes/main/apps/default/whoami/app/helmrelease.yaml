@@ -15,6 +15,7 @@ spec:
       labels:
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
         serves.policy.home.arpa/envoy-external: "true" # public route via envoy-external
+        enforce.policy.home.arpa/egress: "true" # Phase 4 pilot: no egress besides DNS
     controllers:
       whoami:
         replicas: 1
