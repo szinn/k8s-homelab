@@ -62,6 +62,23 @@ specs:
           - ports:
               - port: "8000"
                 protocol: TCP
+  - description: >-
+      CNPG internals, reply side. Replicas and CNPG Jobs (join, initdb) reach
+      the primary through the postgres-19-rw ClusterIP. With
+      socketLB.hostNamespaceOnly=true the primary's reply arrives
+      reverse-NATed and is checked as new ingress, so accept traffic from the
+      instances on any port.
+    endpointSelector:
+      matchExpressions:
+        - key: cnpg.io/cluster
+          operator: Exists
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              cnpg.io/podRole: instance
   - description: CNPG internals, egress side (replication, operator status checks).
     endpointSelector:
       matchLabels:

@@ -11,6 +11,12 @@ spec:
   instances: 3
   primaryUpdateMethod: switchover
 
+  # Labels for every pod CNPG creates (instances and Jobs). See
+  # cap-uses-postgres.yaml for what the instances accept.
+  inheritedMetadata:
+    labels:
+      enforce.policy.home.arpa/ingress: "true"
+
   storage:
     size: 100Gi
     storageClass: ceph-block
