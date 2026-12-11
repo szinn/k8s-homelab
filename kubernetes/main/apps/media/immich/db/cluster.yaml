@@ -9,6 +9,16 @@ spec:
   imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18.0-0.5.3
   instances: 3
   primaryUpdateStrategy: unsupervised
+
+  # Network policy (see kube-system/cilium/netpols and cap-uses-*.yaml):
+  # CNPG copies these labels onto every instance pod. Ingress is enforced;
+  # callers are the uses…/<db> consumers, trusted LAN (LoadBalancer), the
+  # other instances (replication), the CNPG operator (:8000), kubelet probes
+  # (host) and Prometheus (:9187 via serves…/monitoring).
+  inheritedMetadata:
+    labels:
+      serves.policy.home.arpa/monitoring: "true"
+      enforce.policy.home.arpa/ingress: "true"
   storage:
     size: 20Gi
     storageClass: ceph-block
