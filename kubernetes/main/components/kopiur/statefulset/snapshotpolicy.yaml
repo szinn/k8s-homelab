@@ -27,6 +27,12 @@ spec:
       # (<template>-<app>-0) differs from the deployment claim name.
       sourcePathOverride: ${KOPIUR_SOURCE_PATH:=/pvc/${APP}}
   mover:
+    # Requests make the scheduler spread movers and verify pods across nodes;
+    # without them every verify landed on the emptiest node at once.
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
     cache:
       capacity: ${KOPIUR_CAPACITY:=5Gi}
       mode: Persistent
@@ -38,13 +44,17 @@ spec:
       runAsGroup: ${KOPIUR_PGID:=2000}
       runAsNonRoot: ${KOPIUR_RUNASNONROOT:=true}
     privilegedMode: ${KOPIUR_PRIVILEGED:=false}
+  # Verifies of every app share one NFS repo. `H` only spreads the minute, so
+  # the jitter spreads them over 01:00-07:00 instead of one hour.
   verification:
     deep:
       schedule:
-        cron: H 5 * * 0
+        cron: 0 1 * * 0
+        jitter: 6h
         timezone: America/New_York
     quick:
       schedule:
-        cron: H 5 * * *
+        cron: 0 1 * * *
+        jitter: 6h
         timezone: America/New_York
   volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=csi-ceph-blockpool}
