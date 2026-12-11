@@ -22,6 +22,12 @@ spec:
               key: radarr-4k
               property: API_KEY
     defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        group.policy.home.arpa/downloads: "true" # talk to the rest of the stack
+        uses.policy.home.arpa/internet: "true" # indexers, metadata
+        serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
+        serves.policy.home.arpa/homepage-widgets: "true" # homepage widget target
       securityContext:
         runAsUser: 2000
         runAsGroup: 2000

@@ -24,6 +24,11 @@ spec:
     persistence:
       state:
         storageClass: ceph-block
+    # Network-policy capabilities (allow only; see cilium/netpols)
+    podLabels:
+      group.policy.home.arpa/downloads: "true" # syncs profiles into sonarr/radarr
+      uses.policy.home.arpa/internet: "true" # TRaSH guides (GitHub)
+      serves.policy.home.arpa/monitoring: "true" # ServiceMonitor
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     serviceMonitor:

@@ -20,3 +20,5 @@ resources:
   - cap-serves-envoy-external.yaml
   - cap-serves-kube-api.yaml
   - cap-serves-monitoring.yaml
+  # App-to-app capabilities (allow only)
+  - cap-uses-homepage-widgets.yaml

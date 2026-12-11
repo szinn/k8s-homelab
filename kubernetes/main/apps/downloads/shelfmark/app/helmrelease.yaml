@@ -10,6 +10,11 @@ spec:
     kind: OCIRepository
     name: app-template
   values:
+    defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        uses.policy.home.arpa/internet: "true" # VPN (wireguard)
+        serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
     controllers:
       shelfmark:
         type: statefulset

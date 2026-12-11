@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-homepage-widgets
+specs:
+  - description: >-
+      Dashboard side. uses.policy.home.arpa/homepage-widgets=true pods may call
+      widget targets (pods labelled serves.policy.home.arpa/homepage-widgets)
+      directly at their Service addresses, on any port. The ingress rule
+      accepts the replies: with socketLB.hostNamespaceOnly the SYN-ACK of a
+      ClusterIP connection is checked as new ingress on an enforced pod.
+    endpointSelector:
+      matchLabels:
+        uses.policy.home.arpa/homepage-widgets: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              serves.policy.home.arpa/homepage-widgets: "true"
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              serves.policy.home.arpa/homepage-widgets: "true"
+  - description: >-
+      Target side. serves.policy.home.arpa/homepage-widgets=true pods accept
+      widget calls from the dashboard on any port.
+    endpointSelector:
+      matchLabels:
+        serves.policy.home.arpa/homepage-widgets: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              uses.policy.home.arpa/homepage-widgets: "true"

@@ -9,6 +9,7 @@ components:
 resources:
   # Pre Flux-Kustomizations
   - namespace.yaml
+  - network-policy
   # Flux-Kustomizations
   - downloads-nfs
   - bazarr/install.yaml

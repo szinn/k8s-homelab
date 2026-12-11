@@ -15,6 +15,7 @@ spec:
       labels:
         uses.policy.home.arpa/kube-api: "true" # cluster mode / service discovery
         uses.policy.home.arpa/envoy-internal: "true" # widgets call apps by hostname
+        uses.policy.home.arpa/homepage-widgets: "true" # widgets call downloads apps directly
         uses.policy.home.arpa/internet: "true" # widgets / icons
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
     controllers:

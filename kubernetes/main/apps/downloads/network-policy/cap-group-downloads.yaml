@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cap-group-downloads
+spec:
+  description: >-
+    group.policy.home.arpa/downloads=true pods in this namespace may talk to
+    each other on any port, in both directions. Namespaced on purpose: the
+    selectors only match pods in the downloads namespace.
+  endpointSelector:
+    matchLabels:
+      group.policy.home.arpa/downloads: "true"
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            group.policy.home.arpa/downloads: "true"
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            group.policy.home.arpa/downloads: "true"

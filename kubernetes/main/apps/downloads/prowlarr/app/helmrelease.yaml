@@ -22,6 +22,11 @@ spec:
               key: prowlarr
               property: API_KEY
     defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        group.policy.home.arpa/downloads: "true" # talk to the rest of the stack
+        uses.policy.home.arpa/internet: "true" # indexers
+        serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
       securityContext:
         runAsNonRoot: true
         runAsUser: 2000
