@@ -21,6 +21,9 @@ spec:
     serviceMonitor:
       enabled: true
     alloy:
+      # No anonymous usage stats to stats.grafana.org (alloy has no internet
+      # egress under network policy; adds --disable-reporting).
+      enableReporting: false
       # Only Kubernetes events use clustering; pod logs are tailed per node.
       clustering:
         enabled: true
