@@ -6,6 +6,9 @@ metadata:
   name: kopia
 spec:
   interval: 1h
+  # Helm waits for the rollout; a cold kopia start can take up to the
+  # startup probe's 10 minutes, so the default 5m would roll it back.
+  timeout: 15m
   chartRef:
     kind: OCIRepository
     name: app-template
