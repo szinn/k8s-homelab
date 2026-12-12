@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: silence-operator
+spec:
+  description: >-
+    silence-operator syncs Silence resources into alertmanager's API on 9093.
+    Its chart has no pod-labels value, so it can't carry
+    uses.policy.home.arpa/alertmanager; this per-app policy admits it on
+    alertmanager's (ingress-enforced) side instead. silence-operator itself
+    is not enforced. Allow only.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: alertmanager
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: silence-operator
+      toPorts:
+        - ports:
+            - port: "9093"
+              protocol: TCP
