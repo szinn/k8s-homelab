@@ -14,7 +14,7 @@ spec:
         mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
         operation: copy
       ref:
-        tag: 0.13.14
+        tag: 0.13.15
       url: oci://ghcr.io/victoriametrics/helm-charts/victoria-logs-single
   values:
     fullnameOverride: victoria-logs
