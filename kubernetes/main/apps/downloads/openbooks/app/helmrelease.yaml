@@ -59,8 +59,10 @@ spec:
               - ronwood
               - --useragent
               - "HexChat 2.9.1"
+              # SearchOok accepts searches but stopped returning results
+              # (2026-12-12); @search is the channel's other search bot.
               - --searchbot
-              - searchook
+              - search
             env:
               TZ: America/Toronto
     service:
