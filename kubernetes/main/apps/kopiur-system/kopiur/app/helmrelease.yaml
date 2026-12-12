@@ -53,6 +53,14 @@ spec:
         cpu: 100m
       limits:
         memory: 2Gi
+    # Network-policy capabilities (allow only; see cilium/netpols). The
+    # controller and UI are labelled in a later step (both are scraped).
+    webhook:
+      podLabels:
+        uses.policy.home.arpa/kube-api: "true" # found by the staging soak
+        serves.policy.home.arpa/kube-api: "true" # API server → :8443 (failurePolicy Fail)
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
     ui:
       enabled: true
       auth:
