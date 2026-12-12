@@ -45,4 +45,4 @@ spec:
   plugins:
     - name: victoriametrics-logs-datasource
       # renovate: datasource=custom.grafana-plugins depName=victoriametrics-logs-datasource
-      version: 0.34.0
+      version: 0.36.1
