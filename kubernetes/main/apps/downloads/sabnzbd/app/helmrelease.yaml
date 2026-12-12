@@ -21,7 +21,6 @@ spec:
         enforce.policy.home.arpa/ingress: "true"
     externalSecrets:
       sabnzbd:
-        refreshInterval: 12h
         secretStoreRef:
           kind: ClusterSecretStore
           name: onepassword-connect

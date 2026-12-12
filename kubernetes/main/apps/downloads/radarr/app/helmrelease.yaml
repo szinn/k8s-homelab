@@ -12,7 +12,6 @@ spec:
   values:
     externalSecrets:
       radarr:
-        refreshInterval: 12h
         secretStoreRef:
           kind: ClusterSecretStore
           name: onepassword-connect
