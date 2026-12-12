@@ -44,8 +44,28 @@
       ],
       versioningTemplate: "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}",
     },
+    {
+      customType: "regex",
+      description: "immich-machine-learning has 200k+ ghcr tags (per-commit and per-PR, times each hardware variant); paging them hits ghcr 429s and the docker lookup fails with no-result. Take its version from the immich GitHub releases instead (no digest).",
+      managerFilePatterns: ["/^kubernetes/main/apps/media/immich/app/helmrelease\\.yaml$/"],
+      matchStrings: ["repository: (?<depName>ghcr\\.io/immich-app/immich-machine-learning)\\n\\s+tag: (?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\\n"],
+      datasourceTemplate: "github-releases",
+      packageNameTemplate: "immich-app/immich",
+      versioningTemplate: "semver",
+    },
   ],
   packageRules: [
+    {
+      description: "immich-machine-learning versions come from the regex manager (GitHub releases), not the ghcr tag list",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/immich-app/immich-machine-learning"],
+      enabled: false,
+    },
+    {
+      description: "Keep immich server and machine learning on the same release",
+      matchPackageNames: ["ghcr.io/immich-app/immich-server", "immich-app/immich"],
+      groupName: "immich",
+    },
     {
       description: "Group mise tool updates across .mise.toml and workflows",
       matchDatasources: ["github-releases"],

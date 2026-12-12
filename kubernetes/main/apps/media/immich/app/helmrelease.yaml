@@ -89,9 +89,11 @@ spec:
                     topologyKey: kubernetes.io/hostname
         containers:
           immich-machine-learning:
+            # Renovate takes this version from the immich GitHub releases (see
+            # .renovaterc.json5): the ghcr tag list is too large to page.
             image:
               repository: ghcr.io/immich-app/immich-machine-learning
-              tag: v3.4.2@sha256:739405742a79bd7447227c553bb62ed5491aa36acf00bc667af7f9c93b6fae91
+              tag: v3.4.2
             env:
               TZ: "America/Toronto"
               REDIS_HOSTNAME: *redisHost
