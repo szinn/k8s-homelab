@@ -134,3 +134,13 @@ spec:
             target:
               kind: Deployment
               name: kustomize-controller
+          - # Network policy: notification-controller posts events to the
+            # alertmanager Providers (alertmanager-operated:9093), so it carries
+            # the alertmanager consumer capability (cap-uses-alertmanager).
+            patch: |-
+              - op: add
+                path: /spec/template/metadata/labels/uses.policy.home.arpa~1alertmanager
+                value: "true"
+            target:
+              kind: Deployment
+              name: notification-controller
