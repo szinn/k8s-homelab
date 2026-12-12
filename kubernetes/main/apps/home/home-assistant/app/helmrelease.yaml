@@ -17,8 +17,9 @@ spec:
         serves.policy.home.arpa/envoy-internal: "true" # home / ha-code via envoy-internal
         serves.policy.home.arpa/envoy-external: "true" # home.zinn.ca via envoy-external
         serves.policy.home.arpa/monitoring: "true" # ServiceMonitor / PodMonitor /api/prometheus
-        # No enforce labels: Multus (iot net) plus LAN devices (Sonos :1400,
-        # printers, prusa, routers) aren't modelled; enforcement is deferred.
+        # LAN devices are allowed by the per-app ciliumnetworkpolicy.yaml.
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
     controllers:
       home-assistant:
         type: statefulset

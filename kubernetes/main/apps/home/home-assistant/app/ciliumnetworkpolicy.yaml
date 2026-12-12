@@ -1,0 +1,57 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: home-assistant
+spec:
+  description: >-
+    home-assistant talks to LAN devices from its cluster interface (eth0).
+    Built from the 2026-12-11/12 24h soak (b4) and the configured
+    integrations (core.config_entries). Traffic on the Multus iot interface
+    (192.168.1.16, macvlan) never passes through Cilium and isn't affected.
+    Update this when an integration on a new LAN host is added. Allow only.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: home-assistant
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    # IoT VLAN: Sonos :1400, prusa :80, Kasa :9999, Hue, HomeKit,
+    # Android TV :6466, printer :631, Cast, UniFi Protect on 192.168.1.1, and
+    # whatever HA discovers next. Device ports vary, so allow all.
+    - toCIDR:
+        - 192.168.1.0/24
+    # styx (UniFi Network API and Protect RTSPS)
+    - toCIDR:
+        - 10.0.0.1/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "7441"
+              protocol: TCP
+    # apollo NUT
+    - toCIDR:
+        - 10.0.0.10/32
+      toPorts:
+        - ports:
+            - port: "3493"
+              protocol: TCP
+    # mDNS unicast answers (source port 5353) to the router's mDNS reflector
+    # on each VLAN and to LAN clients that query directly; the destination is
+    # the querier's ephemeral port.
+    - toCIDR:
+        - 10.0.0.1/32
+        - 10.11.0.1/32
+        - 10.12.0.1/32
+        - 192.168.2.1/32
+      toPorts: &mdnsReplies
+        - ports:
+            - port: "1024"
+              endPort: 65535
+              protocol: UDP
+    - toCIDRSet:
+        - cidrGroupRef: trusted-lan
+      toPorts: *mdnsReplies
