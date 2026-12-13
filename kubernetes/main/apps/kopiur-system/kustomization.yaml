@@ -11,4 +11,5 @@ resources:
   - namespace.yaml
   - secrets.yaml
   # Flux-Kustomizations
+  - kopia/install.yaml
   - kopiur/install.yaml
