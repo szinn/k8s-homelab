@@ -36,8 +36,7 @@ specs:
               app.kubernetes.io/controller: plex
   - description: >-
       Resource side. Plex accepts labelled consumers, trusted LAN clients and
-      the IoT VLAN (TVs and players, via the plex LoadBalancer 10.11.1.14) on
-      32400.
+      the TV on the IoT VLAN (via the plex LoadBalancer 10.11.1.14) on 32400.
       Remote access goes through envoy-external (serves…/envoy-external).
     endpointSelector:
       matchLabels:
@@ -57,9 +56,9 @@ specs:
                 protocol: TCP
       - fromCIDRSet:
           - cidrGroupRef: trusted-lan
-          # IoT VLAN (smart TVs). Plex only: not in trusted-lan, which also
-          # opens the database LoadBalancers.
-          - cidr: 192.168.1.0/24
+          # Smart TV on the IoT VLAN (needs a DHCP reservation). Plex only:
+          # not in trusted-lan, which also opens the database LBs.
+          - cidr: 192.168.1.52/32
         toPorts:
           - ports:
               - port: "32400"
