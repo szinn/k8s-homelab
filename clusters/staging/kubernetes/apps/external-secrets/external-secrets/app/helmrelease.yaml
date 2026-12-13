@@ -22,5 +22,18 @@ spec:
   values:
     # log:
     #   level: debug
+    # Network-policy capabilities (allow only; see cilium/netpols). Egress
+    # only for now (phase 7 step 2); the webhook's ingress is failurePolicy
+    # Fail. Controller → onepassword-connect is in ciliumnetworkpolicy.yaml.
+    podLabels: # controller
+      uses.policy.home.arpa/kube-api: "true"
+      enforce.policy.home.arpa/egress: "true"
     webhook:
       replicaCount: 2
+      podLabels:
+        uses.policy.home.arpa/kube-api: "true"
+        enforce.policy.home.arpa/egress: "true"
+    certController:
+      podLabels:
+        uses.policy.home.arpa/kube-api: "true"
+        enforce.policy.home.arpa/egress: "true"

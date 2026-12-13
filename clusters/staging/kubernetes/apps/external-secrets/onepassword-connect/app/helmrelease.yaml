@@ -24,5 +24,12 @@ spec:
         serviceMonitor:
           enabled: true
       credentialsName: onepassword-connect-credentials-secret
+      # Network-policy capabilities (allow only; see cilium/netpols). The
+      # external-secrets controller is admitted by ciliumnetworkpolicy.yaml.
+      # No HTTPRoute and no Prometheus on staging, so nothing else serves.
+      podLabels:
+        uses.policy.home.arpa/internet: "true" # 1Password cloud (rotating AWS/CDN IPs)
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
       sync:
         imageRepository: ghcr.io/1password/connect-sync
