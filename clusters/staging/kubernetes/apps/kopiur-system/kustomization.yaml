@@ -9,4 +9,5 @@ resources:
   # Pre Flux-Kustomizations
   - namespace.yaml
   # Flux-Kustomizations
+  - kopia/install.yaml
   - kopiur/install.yaml

@@ -9,7 +9,6 @@ resources:
   # Pre Flux-Kustomizations
   - namespace.yaml
   # Flux-Kustomizations
-  - kopia/install.yaml
   - kube-cleanup-operator/install.yaml
   - reloader/install.yaml
   - snapshot-controller/install.yaml

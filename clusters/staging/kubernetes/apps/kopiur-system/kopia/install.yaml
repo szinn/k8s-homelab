@@ -5,8 +5,8 @@ kind: Kustomization
 metadata:
   name: kopia
 spec:
-  targetNamespace: system
-  path: ./clusters/staging/kubernetes/apps/system/kopia/app
+  targetNamespace: kopiur-system
+  path: ./clusters/staging/kubernetes/apps/kopiur-system/kopia/app
   sourceRef:
     kind: ExternalArtifact
     name: kopia
