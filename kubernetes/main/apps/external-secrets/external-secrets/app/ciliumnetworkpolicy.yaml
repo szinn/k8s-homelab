@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: external-secrets
+specs:
+  # The ClusterSecretStore points the controller at onepassword-connect:8436.
+  # Per-app, not a capability: it is the only caller. Allow only.
+  # onepassword-connect isn't ingress-enforced and the controller isn't
+  # either, so no reply or resource-side rules yet.
+  - description: Controller side. external-secrets may reach onepassword-connect on 8436.
+    endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: external-secrets
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              app: onepassword-connect
+        toPorts:
+          - ports:
+              - port: "8436"
+                protocol: TCP
