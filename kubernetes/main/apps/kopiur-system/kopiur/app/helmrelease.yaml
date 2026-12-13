@@ -53,8 +53,13 @@ spec:
         cpu: 100m
       limits:
         memory: 2Gi
-    # Network-policy capabilities (allow only; see cilium/netpols). The
-    # controller and UI are labelled in a later step (both are scraped).
+    # Network-policy capabilities (allow only; see cilium/netpols).
+    # Mover Job pods can't be labelled (SnapshotPolicy has no label field).
+    podLabels: # controller
+      uses.policy.home.arpa/kube-api: "true"
+      serves.policy.home.arpa/monitoring: "true" # ServiceMonitor → :8081
+      enforce.policy.home.arpa/egress: "true"
+      enforce.policy.home.arpa/ingress: "true"
     webhook:
       podLabels:
         uses.policy.home.arpa/kube-api: "true" # found by the staging soak
@@ -63,6 +68,12 @@ spec:
         enforce.policy.home.arpa/ingress: "true"
     ui:
       enabled: true
+      podLabels:
+        uses.policy.home.arpa/kube-api: "true"
+        serves.policy.home.arpa/envoy-internal: "true" # also allowed by the chart NetworkPolicy
+        serves.policy.home.arpa/monitoring: "true" # ServiceMonitor → :8091
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
       auth:
         anonymous:
           enabled: true
