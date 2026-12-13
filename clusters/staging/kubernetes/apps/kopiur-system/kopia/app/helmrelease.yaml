@@ -6,6 +6,9 @@ metadata:
   name: kopia
 spec:
   interval: 1h
+  # Helm waits for the rollout; a cold kopia start can take up to the
+  # startup probe's 10 minutes, so the default 5m would roll it back.
+  timeout: 15m
   chartRef:
     kind: OCIRepository
     name: app-template
@@ -52,6 +55,19 @@ spec:
                   timeoutSeconds: 1
                   failureThreshold: 3
               readiness: *probes
+              # A cold start lists and loads the repository indexes from NFS
+              # (the cache is an emptyDir), which can take minutes. Without a
+              # startup probe the liveness probe kills it after ~30s, forever.
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 60
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
