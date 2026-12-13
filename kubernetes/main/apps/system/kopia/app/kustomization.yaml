@@ -5,4 +5,3 @@ kind: Kustomization
 resources:
   - kopia-nfs.yaml
   - helmrelease.yaml
-  - secrets.yaml

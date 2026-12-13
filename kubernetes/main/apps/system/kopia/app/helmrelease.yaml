@@ -13,6 +13,16 @@ spec:
     kind: OCIRepository
     name: app-template
   values:
+    externalSecrets:
+      kopia:
+        secretStoreRef:
+          kind: ClusterSecretStore
+          name: onepassword-connect
+        data:
+          - secretKey: KOPIA_PASSWORD
+            remoteRef:
+              key: kopiur
+              property: KOPIA_PASSWORD
     controllers:
       kopia:
         annotations:
@@ -28,7 +38,7 @@ spec:
               TZ: America/New_York
             envFrom:
               - secretRef:
-                  name: kopia-secret
+                  name: kopia
             args:
               - --refresh-interval=5m
               - --without-password
