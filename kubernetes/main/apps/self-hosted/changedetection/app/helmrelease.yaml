@@ -43,23 +43,15 @@ spec:
               TZ: America/Toronto
               PORT: &port 5000
               USE_X_SETTINGS: 1
-              PLAYWRIGHT_DRIVER_URL: ws://localhost:3000/?stealth=1&--disable-web-security=true&--user-data-dir=~/browserless-cache-123
+              PLAYWRIGHT_DRIVER_URL: ws://localhost:3000
           browser:
             image:
-              repository: docker.io/browserless/chrome
-              tag: latest@sha256:57d19e414d9fe4ae9d2ab12ba768c97f38d51246c5b31af55a009205c136012f
-              pullPolicy: IfNotPresent
+              repository: docker.io/dgtlmoon/sockpuppetbrowser
+              tag: 0.0.5
             env:
-              - { name: SCREEN_WIDTH, value: "1920" }
-              - { name: SCREEN_HEIGHT, value: "1024" }
-              - { name: SCREEN_DEPTH, value: "16" }
-              - { name: ENABLE_DEBUGGER, value: "false" }
-              - { name: PREBOOT_CHROME, value: "true" }
-              - { name: CONNECTION_TIMEOUT, value: "300000" }
-              - { name: MAX_CONCURRENT_SESSIONS, value: "10" }
-              - { name: CHROME_REFRESH_TIME, value: "600000" }
-              - { name: DEFAULT_BLOCK_ADS, value: "true" }
-              - { name: DEFAULT_STEALTH, value: "true" }
+              SCREEN_WIDTH: "1920"
+              SCREEN_HEIGHT: "1024"
+              MAX_CONCURRENT_CHROME_PROCESSES: "10"
     service:
       changedetection:
         ports:
@@ -77,3 +69,11 @@ spec:
         globalMounts:
           - path: /backups
             subPath: changedetection
+      browser-tmp:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 1Gi
+        advancedMounts:
+          changedetection:
+            browser:
+              - path: /tmp
