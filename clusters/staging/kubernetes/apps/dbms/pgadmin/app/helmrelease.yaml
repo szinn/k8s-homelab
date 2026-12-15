@@ -35,7 +35,7 @@ spec:
         containers:
           main:
             image:
-              repository: docker.io/dpage/pgadmin4
+              repository: ghcr.io/pgadmin-org/pgadmin4
               tag: "9.20@sha256:be5b963a2c81bef2aef121e88d0258842b9594f096d83eb95ab6b11f071e1077"
             env:
               PGADMIN_REPLACE_SERVERS_ON_STARTUP: "True"
