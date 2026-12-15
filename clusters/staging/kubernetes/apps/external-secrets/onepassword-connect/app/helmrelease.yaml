@@ -18,6 +18,9 @@ spec:
   interval: 1h
   values:
     connect:
+      # Chart 2.4.4 defaults to appVersion 1.8.5, which is on Docker Hub but not
+      # ghcr.io. Remove this pin once ghcr.io has 1.8.5.
+      version: "1.8.4"
       api:
         httpPort: 8436
         imageRepository: ghcr.io/1password/connect-api
