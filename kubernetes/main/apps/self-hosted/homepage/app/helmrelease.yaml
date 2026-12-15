@@ -26,6 +26,14 @@ spec:
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          # The image's node user; the entrypoint only switches users when root
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
         containers:
           homepage:
             image:
@@ -43,6 +51,10 @@ spec:
                 memory: 200M
               limits:
                 memory: 2G
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
     service:
       homepage:
         ports:
@@ -71,5 +83,9 @@ spec:
             path: /app/config/settings.yaml
           - subPath: widgets.yaml
             path: /app/config/widgets.yaml
+      logs:
+        type: emptyDir
+        globalMounts:
+          - path: /app/config/logs
     serviceAccount:
       homepage: {}

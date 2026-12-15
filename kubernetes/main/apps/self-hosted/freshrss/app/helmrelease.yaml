@@ -40,15 +40,25 @@ spec:
                   subPath: extensions
         pod:
           hostUsers: false
+          # Run as the image's apache user; data is group www-data (82) writable.
+          # The entrypoint's root-only steps (/etc writes, chown, crontab) fail
+          # harmlessly, so Apache keeps its default port 80 and the built-in
+          # cron is replaced by the refresh container.
+          securityContext:
+            runAsUser: 100
+            runAsGroup: 82
+            runAsNonRoot: true
+            fsGroup: 82
+            fsGroupChangePolicy: OnRootMismatch
         containers:
           freshrss:
-            image:
+            image: &image
               repository: ghcr.io/freshrss/freshrss
               tag: 1.31.0-alpine@sha256:2cf8cb46b968cd39f0690938c66c3bf6604404b5125904a35d439c68c006991e
-            env:
-              CRON_MIN: "*"
+            env: &env
               DOMAIN: freshrss.zinn.ca
-              LISTEN: &port 8080
+              # The entrypoint cannot edit php.ini as non-root; add our settings
+              PHP_INI_SCAN_DIR: ":/etc/freshrss-php"
             probes:
               liveness:
                 enabled: true
@@ -62,14 +72,50 @@ spec:
                 memory: 128M
               limits:
                 memory: 512M
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+          refresh:
+            image: *image
+            env: *env
+            # Replaces the image's root crond (CRON_MIN): refresh feeds every minute
+            command:
+              - /bin/sh
+              - -c
+              - while true; do php /var/www/FreshRSS/app/actualize_script.php > /tmp/FreshRSS.log; sleep 60; done
+            resources:
+              requests:
+                cpu: 5m
+                memory: 64M
+              limits:
+                memory: 256M
+            securityContext: *securityContext
+    configMaps:
+      php:
+        data:
+          zz-freshrss.ini: |
+            date.timezone = America/Toronto
+            post_max_size = 32M
+            upload_max_filesize = 32M
+            session.upload_progress.enabled = Off
     persistence:
+      php-ini:
+        type: configMap
+        identifier: php
+        globalMounts:
+          - path: /etc/freshrss-php
+            readOnly: true
       tmpfs:
         type: emptyDir
+        globalMounts:
+          - path: /var/www/FreshRSS/data/cache
+            subPath: cache
         advancedMounts:
           freshrss:
             freshrss:
-              - path: /var/www/FreshRSS/data/cache
-                subPath: cache
+              - path: /run/apache2
+                subPath: apache2
     route:
       freshrss:
         hostnames: ["{{ .Release.Name }}.zinn.ca"]
@@ -80,4 +126,4 @@ spec:
       freshrss:
         ports:
           http:
-            port: *port
+            port: 80
