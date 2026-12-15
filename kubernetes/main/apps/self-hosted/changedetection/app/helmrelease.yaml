@@ -52,6 +52,10 @@ spec:
               SCREEN_WIDTH: "1920"
               SCREEN_HEIGHT: "1024"
               MAX_CONCURRENT_CHROME_PROCESSES: "10"
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
     service:
       changedetection:
         ports:
