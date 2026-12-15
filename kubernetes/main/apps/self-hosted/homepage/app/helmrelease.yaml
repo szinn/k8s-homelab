@@ -27,6 +27,8 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
+          # kubernetes.yaml mode: cluster reads the API with the homepage SA
+          automountServiceAccountToken: true
           # The image's node user; the entrypoint only switches users when root
           securityContext:
             runAsUser: 1000
