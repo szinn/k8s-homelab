@@ -51,6 +51,10 @@ spec:
                 value: "7200"
               - name: POSTGRES_EXTRA_OPTS
                 value: "-b -C -c -Z6"
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
 
     persistence:
       backups:

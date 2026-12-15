@@ -65,6 +65,10 @@ spec:
               - search
             env:
               TZ: America/Toronto
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
     service:
       openbooks:
         ports:

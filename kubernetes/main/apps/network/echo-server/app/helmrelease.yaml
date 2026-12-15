@@ -45,6 +45,10 @@ spec:
                 memory: 64M
               limits:
                 memory: 64M
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
 
     service:
       echo-server:

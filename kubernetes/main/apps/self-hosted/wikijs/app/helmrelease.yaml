@@ -60,6 +60,10 @@ spec:
             envFrom:
               - secretRef:
                   name: wikijs-secret
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
     service:
       wikijs:
         ports:

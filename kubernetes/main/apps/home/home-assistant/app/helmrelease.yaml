@@ -101,6 +101,10 @@ spec:
               ]
             env:
               TZ: "America/Toronto"
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
     service:
       home-assistant:
         type: ClusterIP

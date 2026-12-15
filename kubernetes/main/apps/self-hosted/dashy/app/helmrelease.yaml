@@ -49,6 +49,10 @@ spec:
             env:
               TZ: America/Toronto
               DISABLE_CONFIG_BACKUPS: true
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
     service:
       dashy:
         ports:

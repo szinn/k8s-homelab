@@ -28,6 +28,10 @@ spec:
               tag: v1.12.0@sha256:c4717a8d1f0134a7444e24f881160e033991f23027c6c5a9a3f8fd22e70d1d44
             env:
               WHOAMI_PORT_NUMBER: &port 80
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
     service:
       main:
         ports:

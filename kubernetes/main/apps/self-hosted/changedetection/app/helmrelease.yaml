@@ -44,6 +44,10 @@ spec:
               PORT: &port 5000
               USE_X_SETTINGS: 1
               PLAYWRIGHT_DRIVER_URL: ws://localhost:3000
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
           browser:
             image:
               repository: docker.io/dgtlmoon/sockpuppetbrowser

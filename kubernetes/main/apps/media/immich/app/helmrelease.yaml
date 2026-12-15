@@ -53,6 +53,10 @@ spec:
             envFrom:
               - secretRef:
                   name: immich-secret
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
       machine-learning:
         strategy: Recreate
         annotations:

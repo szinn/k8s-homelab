@@ -38,6 +38,10 @@ spec:
             env:
               TZ: America/Toronto
               DISABLE_CONFIG_BACKUPS: true
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
         statefulset:
           volumeClaimTemplates:
             - name: config
