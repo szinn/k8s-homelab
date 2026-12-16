@@ -51,7 +51,7 @@ spec:
           browser:
             image:
               repository: docker.io/dgtlmoon/sockpuppetbrowser
-              tag: 0.0.5
+              tag: 0.0.5@sha256:71fed9b1de8de865a8f30c61e6d8d129de183bf34f8cc545dc7ae499198ec935
             env:
               SCREEN_WIDTH: "1920"
               SCREEN_HEIGHT: "1024"
