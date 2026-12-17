@@ -18,5 +18,29 @@ spec:
       namespace: media
     - name: bookboss-admins
       namespace: media
-  # The operator generates the secret and writes it to
-  # Secret/bookboss-dev-oidc-credentials (key client_secret) for the dev .env.
+  # Pushed from 1Password (bookboss / POCKETID_DEV_CLIENT_SECRET) so the secret
+  # survives a rebuild; copy it from there into the dev .env.
+  clientSecretRef:
+    name: bookboss-dev-pocket-id-secret
+    key: client-secret
+  secret:
+    enabled: false
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: bookboss-dev-pocket-id
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword-connect
+  target:
+    name: bookboss-dev-pocket-id-secret
+    creationPolicy: Owner
+    template:
+      data:
+        client-secret: "{{ .POCKETID_DEV_CLIENT_SECRET }}"
+  dataFrom:
+    - extract:
+        key: bookboss
