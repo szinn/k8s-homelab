@@ -16,9 +16,6 @@ spec:
       reporting_enabled: "false"
     auth:
       disable_login_form: "false"
-      # Pocket ID has a new sub for every user: link existing Grafana users by
-      # email on their first Pocket ID login. Remove once everyone has logged in.
-      oauth_allow_insecure_email_lookup: "true"
     auth.anonymous:
       enabled: "true"
     auth.basic:
