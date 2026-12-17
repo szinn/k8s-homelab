@@ -10,5 +10,4 @@ resources:
   # Pre Flux-Kustmizations
   - namespace.yaml
   # Flux-Kustomizations
-  - kanidm/install.yaml
   - pocket-id/install.yaml

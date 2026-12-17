@@ -22,7 +22,7 @@ spec:
             uses.policy.home.arpa/immich-db: "true" # immich CNPG
             uses.policy.home.arpa/dragonfly: "true" # job queue / cache
             uses.policy.home.arpa/internet: "true" # geocoding, map, updates
-            uses.policy.home.arpa/envoy-internal: "true" # OIDC via auth.zinn.ca
+            uses.policy.home.arpa/envoy-internal: "true" # OIDC via id.zinn.ca (when enabled)
             serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
             serves.policy.home.arpa/monitoring: "true" # ServiceMonitor metrics-api
             enforce.policy.home.arpa/egress: "true"
