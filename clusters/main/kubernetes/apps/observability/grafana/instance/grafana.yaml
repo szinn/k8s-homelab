@@ -43,6 +43,10 @@ spec:
       news_feed_enabled: "false"
     plugins:
       plugin_admin_enabled: "false"
+      # Grafana updates its bundled plugins at startup; with a read-only root
+      # filesystem the update fails after unregistering the plugin, which left
+      # the prometheus data source with no plugin and every dashboard empty.
+      preinstall_auto_update: "false"
     security:
       angular_support_enabled: "true"
     server:
