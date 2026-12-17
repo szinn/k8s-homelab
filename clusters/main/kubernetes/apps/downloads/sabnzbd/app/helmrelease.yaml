@@ -78,13 +78,14 @@ spec:
               tag: 5.2.0@sha256:1994bfa20c4caa21f37fecc4c8f0939db98ee6d6863b2c9505f92bded022f986
             env:
               TZ: America/Toronto
-              HOST_WHITELIST_ENTRIES: >-
+              SABNZBD__HOST_WHITELIST_ENTRIES: >-
                 sabnzbd,
                 sabnzbd.downloads,
                 sabnzbd.downloads.svc,
                 sabnzbd.downloads.svc.cluster,
                 sabnzbd.downloads.svc.cluster.local,
                 sabnzbd.zinn.ca
+              SABNZBD__VERIFY_XFF_HEADER: "1"
             envFrom:
               - secretRef:
                   name: sabnzbd
