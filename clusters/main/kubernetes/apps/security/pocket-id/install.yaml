@@ -18,6 +18,9 @@ spec:
       APP: pocket-id
       KOPIUR_CLAIM: data
       KOPIUR_CAPACITY: 2Gi
+      # Pocket ID runs as 65532 (distroless nonroot); the mover must match to read the DB
+      KOPIUR_PUID: "65532"
+      KOPIUR_PGID: "65532"
   prune: true
   wait: true
   interval: 30m
