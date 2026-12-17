@@ -24,3 +24,18 @@ spec:
     prometheus:
       servicemonitor:
         enabled: true
+    # Network-policy capabilities (allow only; see cilium/netpols). Egress
+    # only (phase 7 step 2b); the webhook's ingress is failurePolicy Fail.
+    podLabels: # controller
+      uses.policy.home.arpa/kube-api: "true"
+      # ACME (Let's Encrypt), Cloudflare API, DoH 1.1.1.1/1.0.0.1:443
+      uses.policy.home.arpa/internet: "true"
+      enforce.policy.home.arpa/egress: "true"
+    cainjector:
+      podLabels:
+        uses.policy.home.arpa/kube-api: "true"
+        enforce.policy.home.arpa/egress: "true"
+    webhook:
+      podLabels:
+        uses.policy.home.arpa/kube-api: "true"
+        enforce.policy.home.arpa/egress: "true"
