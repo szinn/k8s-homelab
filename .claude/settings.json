@@ -19,7 +19,6 @@
   "permissions": {
     "additionalDirectories": ["/Users/scotte/Development/Projects/Insights"],
     "allow": [
-      "Bash(bash /Users/scotte/Development/Projects/k8s-homelab/scripts/kubeconform.sh /Users/scotte/Development/Projects/k8s-homelab/kubernetes/main)",
       "Bash(cat /Users/scotte/.claude/plugins/marketplaces/superpowers-extended-cc-marketplace/*.json)",
       "Bash(curl:*)",
       "Bash(done)",
