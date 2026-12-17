@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/pocketid.internal/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: ${APP}
+spec:
+  clientID: ${APP}
+  callbackUrls:
+    - ${OIDC_CALLBACK_URL}
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: ${APP}-users
+    - name: ${APP}-admins
+  clientSecretRef:
+    name: ${APP}-pocket-id-secret
+    key: client-secret
+  secret:
+    # Apps read the secret from 1Password, not from an operator-written Secret
+    enabled: false

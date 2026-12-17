@@ -35,3 +35,27 @@ spec:
   interval: 1h
   prune: true
   wait: false
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: grafana-pocket-id
+spec:
+  targetNamespace: observability
+  path: ./clusters/main/kubernetes/apps/observability/grafana/pocket-id
+  sourceRef:
+    kind: ExternalArtifact
+    name: grafana
+    namespace: flux-system
+  components:
+    - ../../../../components/pocket-id-client
+  dependsOn:
+    - name: pocket-id-instance
+      namespace: security
+  postBuild:
+    substitute:
+      APP: grafana
+      OIDC_CALLBACK_URL: https://grafana.zinn.ca/login/generic_oauth
+  prune: true
+  interval: 1h

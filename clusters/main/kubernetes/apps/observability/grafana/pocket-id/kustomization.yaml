@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - usergroups.yaml
+patches:
+  # Editors can sign in too. Target by kind: the name is still ${APP} here.
+  - target:
+      kind: PocketIDOIDCClient
+    patch: |-
+      - op: add
+        path: /spec/allowedUserGroups/-
+        value:
+          name: grafana-editors
