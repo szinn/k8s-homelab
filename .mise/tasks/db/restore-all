@@ -16,7 +16,9 @@ while IFS=$'\t' read -r db file; do
     continue
   fi
   echo "=== $db"
-  mise -C "$CLUSTER_DIR" run db:restore "$db" || failed+=("$db")
+  # </dev/null: db:restore streams the dump over ssh and kubectl exec, which would
+  # otherwise read the rest of this loop's input and end it after one database.
+  mise -C "$CLUSTER_DIR" run db:restore "$db" </dev/null || failed+=("$db")
 done < <(db_index)
 
 if ((${#failed[@]})); then
