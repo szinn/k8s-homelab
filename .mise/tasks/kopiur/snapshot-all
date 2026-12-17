@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+#MISE description="Take a kopiur snapshot under every SnapshotPolicy and wait for them all"
+#USAGE flag "--timeout <duration>" default="60m" help="How long to wait for each snapshot"
+# Before a rebuild: run after the apps are stopped, so the snapshots hold their
+# final state. Snapshots are created with the policy's defaults, like scheduled ones.
+set -euo pipefail
+: "${CLUSTER:?run via main or staging}"
+k() { kubectl --context "$CLUSTER" "$@"; }
+
+created=()
+while read -r ns policy; do
+  name="$(k create -n "$ns" -o name -f - <<YAML
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: Snapshot
+metadata:
+  generateName: $policy-manual-
+  namespace: $ns
+  labels:
+    kopiur.home-operations.com/config: $policy
+spec:
+  policyRef:
+    name: $policy
+YAML
+)"
+  created+=("$ns ${name#*/}")
+  echo "$ns/${name#*/}: created"
+done < <(k get snapshotpolicies -A -o jsonpath='{range .items[*]}{.metadata.namespace} {.metadata.name}{"\n"}{end}')
+
+failed=()
+for entry in "${created[@]}"; do
+  read -r ns name <<<"$entry"
+  if k wait -n "$ns" "snapshot/$name" --for=jsonpath='{.status.phase}'=Succeeded --timeout="${usage_timeout:-60m}" >/dev/null 2>&1; then
+    echo "$ns/$name: succeeded"
+  else
+    echo "$ns/$name: $(k get -n "$ns" "snapshot/$name" -o jsonpath='{.status.phase}') (not succeeded)" >&2
+    failed+=("$ns/$name")
+  fi
+done
+if ((${#failed[@]})); then
+  echo "Failed or timed out: ${failed[*]}" >&2
+  exit 1
+fi
+echo "All ${#created[@]} snapshots succeeded"

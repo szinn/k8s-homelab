@@ -1,9 +1,7 @@
-machine:
-  type: worker
 ---
 apiVersion: v1alpha1
 kind: HostnameConfig
-hostname: k8s-5.zinn.tech
+hostname: k8s-4.zinn.tech
 ---
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
@@ -11,7 +9,7 @@ installer:
   image: factory.talos.dev/metal-installer/{{ ENV.SCHEMATIC }}:v1.14.8
 provisioning:
   diskSelector:
-    match: disk.symlinks.exists(s, s.startsWith("/dev/disk/by-id/ata-Samsung_SSD_870_EVO_500GB_S6PXNZ0RC13462A"))
+    match: disk.symlinks.exists(s, s.startsWith("/dev/disk/by-id/ata-Samsung_SSD_870_EVO_500GB_S6PWNJ0R504206H"))
   wipe: false
 ---
 apiVersion: v1alpha1
@@ -19,11 +17,11 @@ kind: RawVolumeConfig
 name: miroir-slow
 provisioning:
   diskSelector:
-    match: disk.symlinks.exists(s, s.startsWith("/dev/disk/by-id/nvme-PCIe_SSD_9435070301DE01033512"))
+    match: disk.symlinks.exists(s, s.startsWith("/dev/disk/by-id/nvme-PCIe_SSD_D6EB0703018201033336"))
   minSize: 512GB
 ---
 apiVersion: v1alpha1
 kind: LinkAliasConfig
 name: net0
 selector:
-  match: mac(link.permanent_addr) == "1c:69:7a:a5:a4:a7"
+  match: mac(link.permanent_addr) == "1c:69:7a:a5:63:05"

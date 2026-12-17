@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#MISE description="Wipe the storage disks (TALOS_WIPE_WORKER_DISKS) on worker nodes in maintenance mode"
+#USAGE arg "[node]" help="One worker node (default: every worker)"
+# For a rebuild after talos:reset-cluster: clears the old Ceph OSD and Miroir/LVM
+# signatures, or Rook refuses the OSD disks. Works only in maintenance mode
+# (--insecure), so an installed node rejects it. Shows what's left on the disks.
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+: "${TALOS_WIPE_WORKER_DISKS:?no storage disks to wipe on this cluster}"
+
+if [[ -n "${usage_node:-}" ]]; then
+  [[ "$(node_role "$usage_node")" == "worker" ]] || { echo "$usage_node isn't a worker node" >&2; exit 1; }
+  nodes=("$usage_node")
+else
+  nodes=()
+  for f in "$TALOS_DIR"/nodes/worker/*.yaml.j2; do [[ -f "$f" ]] && nodes+=("$(basename "$f" .yaml.j2)"); done
+fi
+
+read -ra disks <<<"$TALOS_WIPE_WORKER_DISKS"
+for node in "${nodes[@]}"; do
+  echo "$node: wiping ${disks[*]}"
+  talosctl -e "$node" -n "$node" wipe disk --insecure "${disks[@]}"
+done
+for node in "${nodes[@]}"; do
+  echo "$node: volumes left on ${disks[*]} (expect none with a filesystem, LVM or Ceph type):"
+  talosctl -e "$node" -n "$node" get discoveredvolumes --insecure -o json |
+    jq -r --arg re "^($(tr ' ' '|' <<<"$TALOS_WIPE_WORKER_DISKS"))" \
+      'select(.metadata.id | test($re)) | "  \(.metadata.id) \(.spec.name // "-") \(.spec.label // "")"'
+done

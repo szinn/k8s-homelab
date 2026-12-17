@@ -14,7 +14,7 @@ TALOSCONFIG = "{{config_root}}/talosconfig"
 DB_BACKUP_DIR = "/mnt/atlas/k8s/main/backup/dbms" # dump folder on DB_BACKUP_HOST
 
 # Settings the shared tasks branch on (main sets different values)
-TALOS_RESET_EXTRA_LABELS = ""  # main: "u-local-hostpath"
+TALOS_RESET_LABELS = ""        # wipe the whole system disk (the VMs boot the ISO); main: "STATE EPHEMERAL"
 BOOTSTRAP_CRDS_FILTER = "true" # CRDs only: the full template would create the charts' workloads outside helm
 
 # Proxmox inventory: <n>,<mac>,<ip> per VM; VM id = PROXMOX_VMID_PREFIX + n
