@@ -70,5 +70,6 @@ spec:
       APP: bookboss
       APP_DISPLAY_NAME: BookBoss
       OIDC_CALLBACK_URL: https://bookboss.zinn.ca/auth/oidc/callback
+      OIDC_LAUNCH_URL: https://bookboss.zinn.ca
   prune: true
   interval: 1h

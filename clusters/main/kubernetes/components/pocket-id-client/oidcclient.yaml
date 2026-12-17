@@ -7,6 +7,8 @@ metadata:
 spec:
   name: ${APP_DISPLAY_NAME}
   clientID: ${APP}
+  # Shown as the app tile on the Pocket ID dashboard
+  launchUrl: ${OIDC_LAUNCH_URL}
   callbackUrls:
     - ${OIDC_CALLBACK_URL}
   pkceEnabled: true

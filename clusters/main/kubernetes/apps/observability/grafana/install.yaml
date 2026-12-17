@@ -58,5 +58,6 @@ spec:
       APP: grafana
       APP_DISPLAY_NAME: Grafana
       OIDC_CALLBACK_URL: https://grafana.zinn.ca/login/generic_oauth
+      OIDC_LAUNCH_URL: https://grafana.zinn.ca
   prune: true
   interval: 1h

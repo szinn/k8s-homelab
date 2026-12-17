@@ -44,8 +44,6 @@
       "Bash(jj status:*)",
       "Bash(jj untrack:*)",
       "Bash(jj:*)",
-      "Bash(kanidm --version)",
-      "Bash(kanidm group *)",
       "Bash(kubectl *)",
       "Bash(kubectl get:*)",
       "Bash(ls:*)",

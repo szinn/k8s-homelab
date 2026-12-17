@@ -55,5 +55,6 @@ spec:
       APP: mailkeep
       APP_DISPLAY_NAME: MailKeep
       OIDC_CALLBACK_URL: https://mailkeep.zinn.ca/auth/oidc/callback
+      OIDC_LAUNCH_URL: https://mailkeep.zinn.ca
   prune: true
   interval: 1h
