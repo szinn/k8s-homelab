@@ -16,24 +16,28 @@ spec:
       reporting_enabled: "false"
     auth:
       disable_login_form: "false"
+      # Pocket ID has a new sub for every user: link existing Grafana users by
+      # email on their first Pocket ID login. Remove once everyone has logged in.
+      oauth_allow_insecure_email_lookup: "true"
     auth.anonymous:
       enabled: "true"
     auth.basic:
       enabled: "true"
     auth.generic_oauth:
       enabled: "true"
-      name: "Kanidm"
+      name: "Pocket ID"
       client_id: "grafana"
       scopes: "openid,profile,email,groups"
-      auth_url: "https://auth.zinn.ca/ui/oauth2"
-      token_url: "https://auth.zinn.ca/oauth2/token"
-      api_url: "https://auth.zinn.ca/oauth2/openid/grafana/userinfo"
+      auth_url: "https://id.zinn.ca/authorize"
+      token_url: "https://id.zinn.ca/api/oidc/token"
+      api_url: "https://id.zinn.ca/api/oidc/userinfo"
       use_pkce: "true"
       use_refresh_token: "true"
       allow_sign_up: "true"
       login_attribute_path: "preferred_username"
       groups_attribute_path: "groups"
-      role_attribute_path: "contains(grafana_role[*], 'GrafanaAdmin') && 'GrafanaAdmin' || contains(grafana_role[*], 'Admin') && 'Admin' || contains(grafana_role[*], 'Editor') && 'Editor' || 'Viewer'"
+      # Groups come from components/pocket-id-client and grafana/pocket-id
+      role_attribute_path: "contains(groups[*], 'grafana-admins') && 'Admin' || contains(groups[*], 'grafana-editors') && 'Editor' || 'Viewer'"
       allow_assign_grafana_admin: "true"
     log:
       mode: console
@@ -63,7 +67,7 @@ spec:
             uses.policy.home.arpa/prometheus: "true" # prometheus data source
             uses.policy.home.arpa/alertmanager: "true" # alertmanager data source
             uses.policy.home.arpa/victoria-logs: "true" # victoria-logs data source
-            uses.policy.home.arpa/envoy-internal: "true" # OIDC via auth.zinn.ca
+            uses.policy.home.arpa/envoy-internal: "true" # OIDC via id.zinn.ca
             uses.policy.home.arpa/internet: "true" # grafana.com dashboards, gravatar
             serves.policy.home.arpa/envoy-internal: "true" # grafana.zinn.ca via envoy-internal
             serves.policy.home.arpa/monitoring: "true" # ServiceMonitor
