@@ -47,3 +47,27 @@ spec:
   wait: false
   interval: 30m
   timeout: 5m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: bookboss-pocket-id
+spec:
+  targetNamespace: media
+  path: ./clusters/main/kubernetes/apps/media/bookboss/pocket-id
+  sourceRef:
+    kind: ExternalArtifact
+    name: bookboss
+    namespace: flux-system
+  components:
+    - ../../../../components/pocket-id-client
+  dependsOn:
+    - name: pocket-id-instance
+      namespace: security
+  postBuild:
+    substitute:
+      APP: bookboss
+      OIDC_CALLBACK_URL: https://bookboss.zinn.ca/auth/oidc/callback
+  prune: true
+  interval: 1h
