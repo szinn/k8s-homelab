@@ -20,3 +20,10 @@ spec:
     alertmanagerAddress: http://alertmanager-operated.observability.svc.cluster.local:9093
     networkPolicy:
       enabled: false
+    # Network-policy capabilities (allow only; see cilium/netpols).
+    podLabels:
+      uses.policy.home.arpa/kube-api: "true"
+      uses.policy.home.arpa/alertmanager: "true" # syncs Silences → :9093
+      serves.policy.home.arpa/monitoring: "true" # PodMonitor → :8080
+      enforce.policy.home.arpa/egress: "true"
+      enforce.policy.home.arpa/ingress: "true"
