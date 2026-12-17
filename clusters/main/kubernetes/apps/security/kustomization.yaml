@@ -11,3 +11,4 @@ resources:
   - namespace.yaml
   # Flux-Kustomizations
   - kanidm/install.yaml
+  - pocket-id/install.yaml

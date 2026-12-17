@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/pocketid.internal/pocketidinstance_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDInstance
+metadata:
+  name: pocket-id
+spec:
+  # Pocket ID itself is the app-template release in ../app; the operator only
+  # reconciles groups and OIDC clients against it.
+  external:
+    url: https://id.zinn.ca
+    apiUrl: http://pocket-id.security.svc.cluster.local:1411
+    apiKeySecretRef:
+      name: pocket-id-secret
+      key: STATIC_API_KEY

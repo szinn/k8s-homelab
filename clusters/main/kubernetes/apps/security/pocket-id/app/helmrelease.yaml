@@ -1,0 +1,132 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: pocket-id
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  interval: 30m
+  values:
+    defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        serves.policy.home.arpa/envoy-internal: "true" # id.zinn.ca via envoy-internal
+        serves.policy.home.arpa/monitoring: "true" # ServiceMonitor
+        enforce.policy.home.arpa/egress: "true" # DNS only
+        enforce.policy.home.arpa/ingress: "true"
+    controllers:
+      pocket-id:
+        type: statefulset
+        replicas: 1
+        statefulset:
+          podManagementPolicy: Parallel
+          volumeClaimTemplates:
+            - name: data
+              accessMode: ReadWriteOnce
+              size: 2Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
+              globalMounts:
+                - path: /app/data
+                  subPath: data
+        pod:
+          annotations:
+            reloader.stakater.com/auto: "true"
+          securityContext:
+            fsGroup: 65532
+            fsGroupChangePolicy: OnRootMismatch
+            runAsGroup: 65532
+            runAsNonRoot: true
+            runAsUser: 65532
+        containers:
+          pocket-id:
+            image:
+              repository: ghcr.io/pocket-id/pocket-id
+              tag: v3.1.0
+            env:
+              APP_URL: https://id.zinn.ca
+              TRUST_PROXY: "true"
+              ANALYTICS_DISABLED: "true"
+              VERSION_CHECK_DISABLED: "true"
+              LOG_JSON: "true"
+              OTEL_METRICS_EXPORTER: prometheus
+              OTEL_EXPORTER_PROMETHEUS_HOST: 0.0.0.0
+              OTEL_EXPORTER_PROMETHEUS_PORT: "9464"
+            envFrom:
+              - secretRef:
+                  name: pocket-id-secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: &port 1411
+                  periodSeconds: 10
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  periodSeconds: 10
+                  failureThreshold: 3
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: *port
+                  periodSeconds: 5
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    persistence:
+      tmpfs:
+        type: emptyDir
+        globalMounts:
+          - path: /app/cache
+            subPath: cache
+          - path: /tmp
+            subPath: tmp
+    route:
+      pocket-id:
+        hostnames:
+          - id.zinn.ca
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    service:
+      pocket-id:
+        ports:
+          http:
+            port: *port
+          metrics:
+            port: 9464
+    serviceMonitor:
+      pocket-id:
+        enabled: true
+        serviceName: pocket-id
+        endpoints:
+          - port: metrics
+            scheme: http
+            path: /metrics

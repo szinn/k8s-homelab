@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: pocket-id-operator
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 1h
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+      ref:
+        tag: 1.1.0
+      url: oci://ghcr.io/aclerici38/charts/pocket-id-operator
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  values:
+    operator:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        uses.policy.home.arpa/kube-api: "true" # controller-runtime
+        uses.policy.home.arpa/pocket-id-api: "true" # admin API on :1411
+        enforce.policy.home.arpa/egress: "true"
+        enforce.policy.home.arpa/ingress: "true"
+      # Logo URLs would make Pocket ID fetch from the jsdelivr CDN; it has no internet egress
+      autoGenerateLogos: false
+    pocket-id-instance:
+      instance:
+        # The PocketIDInstance (external mode) lives in ../instance
+        enabled: false

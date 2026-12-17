@@ -1,0 +1,54 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-pocket-id-api
+specs:
+  - description: >-
+      Consumer side. uses.policy.home.arpa/pocket-id-api=true pods
+      (pocket-id-operator) may reach the Pocket ID admin API in-cluster on
+      1411. Browsers and OIDC apps go through envoy-internal instead.
+    endpointSelector:
+      matchLabels:
+        uses.policy.home.arpa/pocket-id-api: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: security
+              app.kubernetes.io/name: pocket-id
+              app.kubernetes.io/controller: pocket-id
+        toPorts:
+          - ports:
+              - port: "1411"
+                protocol: TCP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the consumer reverse-NATed to the
+      # ClusterIP and is policy-checked as new ingress.
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: security
+              app.kubernetes.io/name: pocket-id
+              app.kubernetes.io/controller: pocket-id
+  - description: >-
+      Resource side. Pocket ID accepts labelled consumers on 1411.
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: security
+        app.kubernetes.io/name: pocket-id
+        app.kubernetes.io/controller: pocket-id
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              uses.policy.home.arpa/pocket-id-api: "true"
+        toPorts:
+          - ports:
+              - port: "1411"
+                protocol: TCP
