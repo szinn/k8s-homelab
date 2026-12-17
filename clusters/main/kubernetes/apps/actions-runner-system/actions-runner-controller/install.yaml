@@ -12,6 +12,9 @@ spec:
     kind: ExternalArtifact
     name: actions-runner-controller
     namespace: flux-system
+  dependsOn:
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
   wait: false
   interval: 30m
   timeout: 5m
@@ -31,6 +34,8 @@ spec:
   dependsOn:
     - name: actions-runner-controller
       namespace: actions-runner-system
+    - name: miroir-config
+      namespace: miroir-system
   prune: true
   wait: false
   interval: 30m

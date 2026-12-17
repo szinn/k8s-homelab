@@ -5,6 +5,10 @@ kind: Restore
 metadata:
   name: ${APP}
 spec:
+  # The mover pod can't start until the claiming PVC's storage exists. The 300s
+  # default failed most restores on a rebuild while Ceph and Miroir came up.
+  failurePolicy:
+    podStartupDeadlineSeconds: 1800
   credentialProjection:
     enabled: true
   mover:

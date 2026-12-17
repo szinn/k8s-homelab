@@ -118,6 +118,16 @@ spec:
             target:
               kind: Deployment
               name: helm-controller
+          - # More helm-controller workers than the medium size's 10: on a rebuild,
+            # app installs waiting on storage held every worker, starving the
+            # cilium, rook and miroir releases. The last --concurrent flag wins.
+            patch: |-
+              - op: add
+                path: /spec/template/spec/containers/0/args/-
+                value: --concurrent=20
+            target:
+              kind: Deployment
+              name: helm-controller
           - # Watch configmaps and secrets attached to HelmReleases and Kustomizations
             patch: |-
               - op: add

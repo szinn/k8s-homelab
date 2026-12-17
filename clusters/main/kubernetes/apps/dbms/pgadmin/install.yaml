@@ -14,6 +14,10 @@ spec:
   dependsOn:
     - name: cloudnative-pg-operator
       namespace: dbms
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
   components:
     - ../../../../components/kopiur/statefulset
   postBuild:

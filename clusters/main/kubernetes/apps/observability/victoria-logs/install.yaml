@@ -11,6 +11,9 @@ spec:
     kind: ExternalArtifact
     name: victoria-logs
     namespace: flux-system
+  dependsOn:
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
   interval: 1h
   prune: true
   wait: false

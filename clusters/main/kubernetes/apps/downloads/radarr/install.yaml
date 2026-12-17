@@ -11,6 +11,11 @@ spec:
     kind: ExternalArtifact
     name: radarr
     namespace: flux-system
+  dependsOn:
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
   components:
     - ../../../../components/kopiur/statefulset
     - ../../../../components/zeroscaler

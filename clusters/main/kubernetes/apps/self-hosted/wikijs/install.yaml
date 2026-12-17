@@ -40,6 +40,10 @@ spec:
     namespace: flux-system
   dependsOn:
     - name: wikijs-db
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
   components:
     - ../../../../components/kopiur/statefulset
   postBuild:

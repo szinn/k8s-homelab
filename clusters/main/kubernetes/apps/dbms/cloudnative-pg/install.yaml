@@ -31,6 +31,8 @@ spec:
   dependsOn:
     - name: cloudnative-pg-operator
       namespace: dbms
+    - name: rook-ceph-cluster
+      namespace: rook-ceph
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
