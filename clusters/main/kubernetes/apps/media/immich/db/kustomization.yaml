@@ -7,7 +7,7 @@ resources:
   - backups-nfs.yaml
   - cluster.yaml
   - database.yaml
-  # - helmrelease.yaml
+  - helmrelease.yaml
   - secrets.yaml
   - service.yaml
   # Network-policy resource capability (cluster-scoped)
