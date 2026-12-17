@@ -13,7 +13,7 @@ area/mise:
           - "bin/**/*"
 cluster/main:
   - changed-files:
-      - any-glob-to-any-file: "kubernetes/main/**/*"
+      - any-glob-to-any-file: "clusters/main/**/*"
 cluster/staging:
   - changed-files:
       - any-glob-to-any-file: "clusters/staging/**/*"

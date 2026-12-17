@@ -6,21 +6,25 @@ Flux reconciles Talos Kubernetes clusters from this repo. Git is the source of t
 
 Two independent clusters that share no code. Confirm which one a task targets before planning or editing.
 
-- **main**: `kubernetes/main/`
-- **staging**: `clusters/staging/` (Proxmox VMs; a subset of main's namespaces), with `kubernetes/`, `talos/` and `bootstrap/` inside
+- **main**: `clusters/main/`
+- **staging**: `clusters/staging/` (Proxmox VMs; a subset of main's namespaces)
 
-## Layout (per cluster)
+Each has `kubernetes/` (what Flux applies), `talos/` and `bootstrap/` inside.
+
+## Layout (per cluster, under `clusters/<cluster>/`)
 
 ```text
-apps/<namespace>/kustomization.yaml   # lists namespace.yaml + each <app>/install.yaml; pulls in components
-apps/<namespace>/<app>/install.yaml   # Flux Kustomization(s) -> app/ (and db/ when the app has a CNPG database)
-apps/<namespace>/<app>/app/           # HelmRelease, ExternalSecret, PVCs, etc.
-components/                           # Kustomize components (app-template OCIRepository, alerts, kopiur, ...)
-talos/                                # Talos machine config (*.j2) + mod.just
-bootstrap/                            # helmfile.d + resources.yaml.j2
+mise.toml                                        # cluster env for the shared mise tasks
+kubernetes/apps/<namespace>/kustomization.yaml   # lists namespace.yaml + each <app>/install.yaml; pulls in components
+kubernetes/apps/<namespace>/<app>/install.yaml   # Flux Kustomization(s) -> app/ (and db/ when the app has a CNPG database)
+kubernetes/apps/<namespace>/<app>/app/           # HelmRelease, ExternalSecret, PVCs, etc.
+kubernetes/apps/<namespace>/<app>/database-restore.yaml  # db:restore settings (not applied by Flux)
+kubernetes/components/                           # Kustomize components (app-template OCIRepository, alerts, kopiur, ...)
+talos/                                           # cluster.yaml.j2, controlplane/worker.yaml.j2, nodes/<role>/<node>.yaml.j2
+bootstrap/                                       # helmfile.d + resources.yaml.j2
 ```
 
-The flux-instance `sync.path` is `kubernetes/<cluster>/apps`; the `flux-system` Kustomization renders it directly (no `apps/kustomization.yaml`, so Flux auto-generates one). Defaults for every child Kustomization and HelmRelease live in the flux-instance HelmRelease `kustomize.patches`, and they replace any `spec.patches` an `install.yaml` sets.
+The flux-instance `sync.path` is `clusters/<cluster>/kubernetes/apps`; the `flux-system` Kustomization renders it directly (no `apps/kustomization.yaml`, so Flux auto-generates one). Defaults for every child Kustomization and HelmRelease live in the flux-instance HelmRelease `kustomize.patches`, and they replace any `spec.patches` an `install.yaml` sets.
 
 A new app has to be added to its namespace's `kustomization.yaml` `resources:`, or Flux won't deploy it.
 
@@ -37,12 +41,12 @@ A new app has to be added to its namespace's `kustomization.yaml` `resources:`, 
 
 ## Commands
 
-| Task            | Command                                                                       |
-| --------------- | ----------------------------------------------------------------------------- |
-| Validate        | `<main\|staging> run k8s:kubeconform`                                         |
-| Force sync      | `<main\|staging> run flux:sync`                                               |
-| Talos/bootstrap | staging: `staging run talos:<task>` / `bootstrap`; main: `just main <recipe>` |
-| kubectl/flux    | pass `--context main` or `--context staging`                                  |
+| Task            | Command                                                    |
+| --------------- | ---------------------------------------------------------- |
+| Validate        | `<main\|staging> run k8s:kubeconform`                      |
+| Force sync      | `<main\|staging> run flux:sync`                            |
+| Talos/bootstrap | `<main\|staging> run talos:<task>`, `bootstrap`, `rebuild` |
+| kubectl/flux    | pass `--context main` or `--context staging`               |
 
 ## Insights
 

@@ -19,4 +19,6 @@ if [[ -n "${TALOS_RESET_LABELS:-}" ]]; then
   done
 fi
 echo "$node: resetting (${args[*]})"
-tctl -n "$node" reset "${args[@]}"
+# Talk to the node directly: reset-cluster resets the control planes (the
+# talosconfig endpoints) first, so the workers can't be reached through them.
+tctl -e "$node" -n "$node" reset "${args[@]}"

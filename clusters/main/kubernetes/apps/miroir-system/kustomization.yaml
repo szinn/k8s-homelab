@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: miroir-system
+resources:
+  # Pre Flux-Kustomizations
+  - namespace.yaml
+  # Flux-Kustomizations
+  # Disabled for the rebuild until the old Miroir LVM on each worker's
+  # r-miroir-slow partition is wiped (Talos can't wipe an active VG).
+  # - miroir/install.yaml

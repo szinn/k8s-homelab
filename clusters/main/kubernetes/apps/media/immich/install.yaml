@@ -1,0 +1,69 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: immich-database
+spec:
+  targetNamespace: &namespace media
+  path: ./clusters/main/kubernetes/apps/media/immich/db
+  sourceRef:
+    kind: ExternalArtifact
+    name: immich
+    namespace: flux-system
+  dependsOn:
+    - name: cloudnative-pg-operator
+      namespace: dbms
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: immich
+      namespace: *namespace
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: DatabaseRole
+      name: immich
+      namespace: *namespace
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: DatabaseRole
+      name: immich-backup
+      namespace: *namespace
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: immich
+      namespace: *namespace
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.phase == 'Cluster in healthy state'
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: DatabaseRole
+      current: has(status.applied) && status.applied
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: has(status.applied) && status.applied
+  prune: true
+  interval: 30m
+  timeout: 5m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: immich
+spec:
+  targetNamespace: media
+  path: ./clusters/main/kubernetes/apps/media/immich/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: immich
+    namespace: flux-system
+  dependsOn:
+    - name: immich-database
+      namespace: media
+  postBuild:
+    substitute:
+      APP: immich-server
+  prune: true
+  wait: false
+  interval: 30m
+  timeout: 5m

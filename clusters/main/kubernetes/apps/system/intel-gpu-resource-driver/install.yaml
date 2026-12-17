@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: intel-gpu-resource-driver
+spec:
+  targetNamespace: system
+  path: clusters/main/kubernetes/apps/system/intel-gpu-resource-driver/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: intel-gpu-resource-driver
+    namespace: flux-system
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: intel-gpu-resource-driver
+      namespace: system
+  interval: 1h
+  prune: true
+  wait: false

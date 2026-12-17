@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: qbittorrent
+spec:
+  targetNamespace: downloads
+  path: ./clusters/main/kubernetes/apps/downloads/qbittorrent/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: qbittorrent
+    namespace: flux-system
+  components:
+    - ../../../../components/kopiur/statefulset
+    - ../../../../components/zeroscaler
+  postBuild:
+    substitute:
+      APP: qbittorrent
+      CONTROLLER: StatefulSet
+      KOPIUR_CAPACITY: 2Gi
+  prune: true
+  wait: false
+  interval: 30m
+  timeout: 5m
