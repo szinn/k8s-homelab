@@ -1,12 +1,37 @@
 #!/usr/bin/env bash
 #MISE description="Reset every node back to maintenance mode"
 #USAGE flag "--no-reboot" help="Power off after the reset instead of rebooting"
+# Workers go first, in parallel, and each must reach maintenance mode before any
+# control plane is reset: a worker's apid needs trustd on the control planes, so
+# a worker still resetting when they go away can't be reached again (HL-6).
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
 flags=()
 [[ "${usage_no_reboot:-false}" == "true" ]] && flags+=(--no-reboot)
+reset_node() { mise -C "${CLUSTER_DIR:?}" run talos:reset-node "${flags[@]}" "$1"; }
+
+declare -A pids=()
 while read -r node; do
-  mise -C "${CLUSTER_DIR:?}" run talos:reset-node "${flags[@]}" "$node"
-done < <(all_nodes)
+  reset_node "$node" &
+  pids[$node]=$!
+done < <(worker_nodes)
+
+failed=()
+for node in "${!pids[@]}"; do
+  wait "${pids[$node]}" || failed+=("$node")
+done
+if ((${#failed[@]})); then
+  echo "Workers that didn't finish resetting: ${failed[*]}" >&2
+  echo "Control planes left untouched, so trustd is still up. Retry each with:" >&2
+  printf '  %s run talos:reset-node %s\n' "$CLUSTER" "${failed[@]}" >&2
+  exit 1
+fi
+if ((${#pids[@]})) && ((${#flags[@]})); then
+  echo "--no-reboot: worker shutdown isn't confirmed before the control planes are reset" >&2
+fi
+
+while read -r node; do
+  reset_node "$node"
+done < <(controlplane_nodes)

@@ -6,19 +6,25 @@
 # When it's set (main: "STATE EPHEMERAL"), only those partitions are wiped, so
 # Talos stays installed and the node boots into maintenance mode. Storage disks
 # (Ceph, Miroir) are never wiped here: see talos:wipe-disks.
+# After a reboot, waits for the node to answer in maintenance mode (up to
+# TALOS_RESET_WAIT, default 15m); talosctl's own --wait can't authenticate there.
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
 node="${usage_node:?}"
-args=(--graceful=false)
-[[ "${usage_no_reboot:-false}" == "true" ]] || args+=(--reboot)
+reboot=true
+[[ "${usage_no_reboot:-false}" == "true" ]] && reboot=false
+args=(--graceful=false --wait=false)
+[[ "$reboot" == "true" ]] && args+=(--reboot)
 if [[ -n "${TALOS_RESET_LABELS:-}" ]]; then
   for label in $TALOS_RESET_LABELS; do
     args+=(--system-labels-to-wipe "$label")
   done
 fi
 echo "$node: resetting (${args[*]})"
-# Talk to the node directly: reset-cluster resets the control planes (the
-# talosconfig endpoints) first, so the workers can't be reached through them.
+# Talk to the node directly rather than through the talosconfig endpoints (the
+# control planes), which reset-cluster resets last but may already be gone.
 tctl -e "$node" -n "$node" reset "${args[@]}"
+[[ "$reboot" == "true" ]] && wait_maintenance "$node" "${TALOS_RESET_WAIT:-15m}"
+exit 0
