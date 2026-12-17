@@ -7,6 +7,4 @@ resources:
   # Pre Flux-Kustomizations
   - namespace.yaml
   # Flux-Kustomizations
-  # Disabled for the rebuild until the old Miroir LVM on each worker's
-  # r-miroir-slow partition is wiped (Talos can't wipe an active VG).
-  # - miroir/install.yaml
+  - miroir/install.yaml
