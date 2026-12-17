@@ -68,6 +68,7 @@ spec:
   postBuild:
     substitute:
       APP: bookboss
+      APP_DISPLAY_NAME: BookBoss
       OIDC_CALLBACK_URL: https://bookboss.zinn.ca/auth/oidc/callback
   prune: true
   interval: 1h

@@ -5,4 +5,4 @@ kind: PocketIDUserGroup
 metadata:
   name: grafana-editors
 spec:
-  friendlyName: grafana editors
+  friendlyName: Grafana editors

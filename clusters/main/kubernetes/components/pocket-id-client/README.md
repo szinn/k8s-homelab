@@ -42,6 +42,7 @@ spec:
   postBuild:
     substitute:
       APP: <app>
+      APP_DISPLAY_NAME: <App>   # client name and group friendly names in the UI
       OIDC_CALLBACK_URL: https://<host>/<callback path>
   prune: true
   interval: 1h

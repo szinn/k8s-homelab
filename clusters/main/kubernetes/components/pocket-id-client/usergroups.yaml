@@ -5,7 +5,7 @@ kind: PocketIDUserGroup
 metadata:
   name: ${APP}-users
 spec:
-  friendlyName: ${APP} users
+  friendlyName: ${APP_DISPLAY_NAME} users
   # spec.users stays unset: membership is managed in the Pocket ID UI.
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/pocketid.internal/pocketidusergroup_v1alpha1.json
@@ -14,4 +14,4 @@ kind: PocketIDUserGroup
 metadata:
   name: ${APP}-admins
 spec:
-  friendlyName: ${APP} admins
+  friendlyName: ${APP_DISPLAY_NAME} admins

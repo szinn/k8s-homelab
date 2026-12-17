@@ -5,6 +5,7 @@ kind: PocketIDOIDCClient
 metadata:
   name: mailkeep-dev
 spec:
+  name: Mailkeep (dev)
   clientID: mailkeep-dev
   # Local development on odin
   callbackUrls:

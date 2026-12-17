@@ -5,6 +5,7 @@ kind: PocketIDOIDCClient
 metadata:
   name: ${APP}
 spec:
+  name: ${APP_DISPLAY_NAME}
   clientID: ${APP}
   callbackUrls:
     - ${OIDC_CALLBACK_URL}

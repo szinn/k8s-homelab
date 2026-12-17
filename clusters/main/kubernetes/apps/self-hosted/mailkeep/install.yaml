@@ -53,6 +53,7 @@ spec:
   postBuild:
     substitute:
       APP: mailkeep
+      APP_DISPLAY_NAME: Mailkeep
       OIDC_CALLBACK_URL: https://mailkeep.zinn.ca/auth/oidc/callback
   prune: true
   interval: 1h

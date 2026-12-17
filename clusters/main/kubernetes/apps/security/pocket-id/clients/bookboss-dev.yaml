@@ -5,6 +5,7 @@ kind: PocketIDOIDCClient
 metadata:
   name: bookboss-dev
 spec:
+  name: BookBoss (dev)
   clientID: bookboss-dev
   # Local development on odin
   callbackUrls:

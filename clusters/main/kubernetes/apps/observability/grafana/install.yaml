@@ -56,6 +56,7 @@ spec:
   postBuild:
     substitute:
       APP: grafana
+      APP_DISPLAY_NAME: Grafana
       OIDC_CALLBACK_URL: https://grafana.zinn.ca/login/generic_oauth
   prune: true
   interval: 1h
