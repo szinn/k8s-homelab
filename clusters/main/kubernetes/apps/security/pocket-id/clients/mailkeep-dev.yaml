@@ -12,9 +12,11 @@ spec:
     - http://odin:8083/auth/oidc/callback
     - http://odin.zinn.tech:8083/auth/oidc/callback
   pkceEnabled: true
-  # Same people as the cluster app
+  # Same groups as the cluster app
   allowedUserGroups:
     - name: mailkeep-users
+      namespace: self-hosted
+    - name: mailkeep-admins
       namespace: self-hosted
   # The operator generates the secret and writes it to
   # Secret/mailkeep-dev-oidc-credentials (key client_secret) for the dev .env.

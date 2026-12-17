@@ -12,9 +12,11 @@ spec:
     - http://odin:8080/auth/oidc/callback
     - http://odin.zinn.tech:8080/auth/oidc/callback
   pkceEnabled: true
-  # Same people as the cluster app
+  # Same groups as the cluster app
   allowedUserGroups:
     - name: bookboss-users
+      namespace: media
+    - name: bookboss-admins
       namespace: media
   # The operator generates the secret and writes it to
   # Secret/bookboss-dev-oidc-credentials (key client_secret) for the dev .env.
