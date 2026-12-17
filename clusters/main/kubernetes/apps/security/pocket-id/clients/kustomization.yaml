@@ -1,0 +1,9 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Clients for apps that don't run in this cluster. In-cluster apps declare
+# theirs with components/pocket-id-client.
+resources:
+  - bookboss-dev.yaml
+  - mailkeep-dev.yaml

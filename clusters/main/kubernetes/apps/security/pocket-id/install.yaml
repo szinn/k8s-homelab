@@ -61,3 +61,23 @@ spec:
   wait: false
   interval: 30m
   timeout: 5m
+---
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: pocket-id-clients
+spec:
+  targetNamespace: &namespace security
+  path: ./clusters/main/kubernetes/apps/security/pocket-id/clients
+  sourceRef:
+    kind: ExternalArtifact
+    name: pocket-id
+    namespace: flux-system
+  dependsOn:
+    - name: pocket-id-instance
+      namespace: *namespace
+  prune: true
+  wait: false
+  interval: 30m
+  timeout: 5m

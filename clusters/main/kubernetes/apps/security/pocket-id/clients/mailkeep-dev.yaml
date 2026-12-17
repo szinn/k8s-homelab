@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/pocketid.internal/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: mailkeep-dev
+spec:
+  clientID: mailkeep-dev
+  # Local development on odin
+  callbackUrls:
+    - http://odin:8083/auth/oidc/callback
+    - http://odin.zinn.tech:8083/auth/oidc/callback
+  pkceEnabled: true
+  # Same people as the cluster app
+  allowedUserGroups:
+    - name: mailkeep-users
+      namespace: self-hosted
+  # The operator generates the secret and writes it to
+  # Secret/mailkeep-dev-oidc-credentials (key client_secret) for the dev .env.
