@@ -31,7 +31,7 @@ spec:
           immich-postgres-backup:
             image:
               repository: docker.io/prodrigestivill/postgres-backup-local
-              tag: "19"
+              tag: "19@sha256:c140bd9b060456e865e432e482707f74d9df2ef660465538640bc3a7a00f0cb3"
             command: ["/backup.sh"]
             env:
               - name: POSTGRES_HOST
