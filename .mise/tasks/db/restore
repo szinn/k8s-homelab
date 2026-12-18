@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
 #MISE description="Drop and restore a database from its latest dump on Ragnar"
 #USAGE arg "<database>" help="Database name, as listed in an app's database-restore.yaml"
-# Streams DB_BACKUP_DIR/last/<db>-latest.sql.gz from DB_BACKUP_HOST over SSH into
-# psql on the CNPG primary pod, as the cluster's postgres superuser. The dumps are
+# Copies DB_BACKUP_DIR/last/<db>-latest.sql.gz from DB_BACKUP_HOST over SSH into a
+# file on the CNPG primary's data volume (next to pgdata/, after a free-space
+# check), then runs psql on it inside the pod, as the cluster's postgres superuser,
+# and polls its log. No long-lived kubectl exec stream: those drop with i/o timeout
+# during a long quiet step such as an index build (HL-8). The dumps are
 # `pg_dump -C -c`, so they drop and recreate the database. The app is stopped first
 # (Flux suspended, workloads scaled to 0) because DROP DATABASE fails with clients
 # connected, and is brought back afterwards. If the restore fails, the app is left
-# down so it can't start against a half-restored database; rerun the task.
+# down so it can't start against a half-restored database; rerun the task. Each
+# workload's original replica count is kept in a restore.home.arpa/replicas
+# annotation until the app is back, so a rerun doesn't read the 0 it scaled to.
+# A primary failover mid-restore leaves the files on the old primary's volume.
 # The database's settings come from the database-restore.yaml that lists it (see lib.sh).
 # shellcheck disable=SC2029 # paths are meant to expand locally before ssh sends them
+# shellcheck disable=SC2016 # podsh snippets expand their $1.. inside the pod
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
@@ -56,24 +63,55 @@ pg() {
   k exec -i -n "$cns" "$primary" -c postgres -- \
     env PGOPTIONS="-c client_min_messages=warning" psql -v ON_ERROR_STOP=1 -q -d postgres "$@"
 }
+# Run a shell snippet in the postgres container; extra args become $1, $2, ...
+podsh() { k exec -n "$cns" "$primary" -c postgres -- sh -c "$1" sh "${@:2}"; }
+
+# The data volume's mount point; PGDATA itself is pgdata/ below it.
+dir=/var/lib/postgresql/data
+sqlf="$dir/restore-$db.sql" logf="$dir/restore-$db.log"
+size_k=$(($(ssh "$DB_BACKUP_HOST" gzip -l "$dump" | awk 'NR == 2 { print $2 }') / 1024))
+free_k="$(podsh 'df -Pk "$1" | awk "NR == 2 { print \$4 }"' "$dir")"
+need_k=$((size_k * 2 + 1024 * 1024))
+if ((free_k < need_k)); then
+  echo "$primary:$dir has $((free_k / 1024))MiB free; the restore needs $((need_k / 1024))MiB (2x the ${size_k}KiB dump + 1GiB)" >&2
+  exit 1
+fi
+
+timeout_s="${DB_RESTORE_TIMEOUT:-2h}"
+case "$timeout_s" in
+  *h) timeout_s=$((${timeout_s%h} * 3600)) ;;
+  *m) timeout_s=$((${timeout_s%m} * 60)) ;;
+esac
 
 echo "Cluster:  $CLUSTER ($cluster, primary $primary)"
 echo "Database: $db"
-echo "Dump:     $DB_BACKUP_HOST:$dump"
+echo "Dump:     $DB_BACKUP_HOST:$dump ($((size_k / 1024))MiB uncompressed)"
 if [[ -n "$app_ns" ]]; then
   echo "App:      $app_ns: suspend ks/$ks and hr/$hr, scale ${workloads[*]:-nothing} to 0"
 fi
 
+ann=restore.home.arpa/replicas
 declare -A replicas=()
-stage=""
+stage="" pod_stage=""
 on_exit() {
   local rc=$?
-  if ((rc != 0)) && [[ "$stage" == "down" ]]; then
+  ((rc != 0)) || return 0
+  case "$pod_stage" in
+    upload) podsh 'rm -f "$1"' "$sqlf" || true ;;
+    running)
+      echo >&2
+      echo "psql may still be running in $cns/$primary; its log is $logf. Watch it with:" >&2
+      echo "  kubectl --context $CLUSTER exec -n $cns $primary -c postgres -- tail -f $logf" >&2
+      echo "Remove $sqlf and the log once it's done." >&2
+      ;;
+  esac
+  if [[ "$stage" == "down" ]]; then
     echo >&2
     echo "Restore of $db failed; $app_ns/$ks is still suspended and its workloads scaled to 0." >&2
     echo "Rerun the restore, or bring the app back with:" >&2
     for w in "${workloads[@]}"; do
       echo "  kubectl --context $CLUSTER scale -n $app_ns $w --replicas=${replicas[$w]:-1}" >&2
+      echo "  kubectl --context $CLUSTER annotate -n $app_ns $w $ann-" >&2
     done
     [[ -n "$hr" ]] && echo "  flux --context $CLUSTER resume helmrelease -n $app_ns $hr" >&2
     echo "  flux --context $CLUSTER resume kustomization -n $app_ns $ks" >&2
@@ -98,7 +136,15 @@ if [[ -n "$app_ns" ]]; then
   done
   workloads=("${present[@]}")
   for w in "${workloads[@]}"; do
-    replicas[$w]="$(k get -n "$app_ns" "$w" -o jsonpath='{.spec.replicas}')"
+    # A rerun after a failure finds the workload already at 0: the count saved
+    # by the first run is the real one.
+    n="$(k get -n "$app_ns" "$w" -o jsonpath="{.metadata.annotations.${ann//./\\.}}")"
+    if [[ -z "$n" ]]; then
+      n="$(k get -n "$app_ns" "$w" -o jsonpath='{.spec.replicas}')"
+      k annotate -n "$app_ns" "$w" "$ann=$n" >/dev/null
+    fi
+    [[ "$n" =~ ^[1-9][0-9]*$ ]] || n=1
+    replicas[$w]="$n"
     selector="$(k get -n "$app_ns" "$w" -o json |
       jq -r '.spec.selector.matchLabels | to_entries | map("\(.key)=\(.value)") | join(",")')"
     k scale -n "$app_ns" "$w" --replicas=0
@@ -112,14 +158,54 @@ pg -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$
 # nothing (no Database CR) created the database yet, e.g. bookboss_dev.
 pg <<<"SELECT 'CREATE DATABASE \"$db\"' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '$db') \\gexec" >/dev/null
 
-echo "Restoring $db"
+echo "Uploading the dump to $primary:$sqlf"
 filter=(cat)
 [[ -n "$sed_expr" ]] && filter=(sed -e "$sed_expr")
-ssh "$DB_BACKUP_HOST" cat "$dump" | gunzip -c | "${filter[@]}" | pg >/dev/null # errors still reach stderr
+pod_stage="upload"
+ssh "$DB_BACKUP_HOST" cat "$dump" | gunzip -c | "${filter[@]}" |
+  k exec -i -n "$cns" "$primary" -c postgres -- sh -c 'cat >"$1"' sh "$sqlf"
+
+echo "Restoring $db (psql runs in the pod, log $logf)"
+# setsid + nohup: psql keeps running after this exec session ends. The log ends
+# with an rc= line once psql exits.
+runner='psql -v ON_ERROR_STOP=1 -q -d postgres -f "$1" >"$2" 2>&1; echo "rc=$?" >>"$2"'
+pod_stage="running"
+podsh 'rm -f "$3"; PGOPTIONS="-c client_min_messages=warning" setsid nohup sh -c "$1" sh "$2" "$3" </dev/null >/dev/null 2>&1 &' \
+  "$runner" "$sqlf" "$logf"
+
+start=$SECONDS rc="" shown=0
+while :; do
+  sleep 10
+  # A failed poll (API hiccup) just means try again.
+  rc="$(podsh 'grep "^rc=" "$1" 2>/dev/null | tail -n 1' "$logf" || true)"
+  rc="${rc#rc=}"
+  [[ -n "$rc" ]] && break
+  elapsed=$((SECONDS - start))
+  if ((elapsed >= timeout_s)); then
+    echo "$db: psql hasn't finished after ${timeout_s}s (DB_RESTORE_TIMEOUT)" >&2
+    exit 1
+  fi
+  if ((elapsed / 60 > shown)); then
+    shown=$((elapsed / 60))
+    echo "  still restoring (${shown}m)"
+  fi
+done
+
+if [[ "$rc" != "0" ]]; then
+  echo "psql failed (rc=$rc); last lines of $logf:" >&2
+  podsh 'tail -n 40 "$1"' "$logf" >&2 || true
+  podsh 'rm -f "$1"' "$sqlf" || true
+  pod_stage=""
+  echo "The log stays at $cns/$primary:$logf" >&2
+  exit 1
+fi
+podsh 'rm -f "$1" "$2"' "$sqlf" "$logf"
+pod_stage=""
 
 if [[ -n "$app_ns" ]]; then
   for w in "${workloads[@]}"; do
-    k scale -n "$app_ns" "$w" --replicas="${replicas[$w]:-1}"
+    k scale -n "$app_ns" "$w" --replicas="${replicas[$w]}"
+    k annotate -n "$app_ns" "$w" "$ann-" >/dev/null
   done
   [[ -n "$hr" ]] && fx resume helmrelease -n "$app_ns" "$hr"
   fx resume kustomization -n "$app_ns" "$ks"
