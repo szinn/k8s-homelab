@@ -43,7 +43,6 @@ spec:
               TZ: "America/Toronto"
               IMMICH_CONFIG_FILE: /config/immich-config.yaml
               IMMICH_MEDIA_LOCATION: &mediaLocation /library
-              IMMICH_MACHINE_LEARNING_URL: "http://immich-machine-learning.media.svc.cluster.local:3003"
               # Prevent NFS mount check failures
               IMMICH_IGNORE_MOUNT_CHECK_ERRORS: "true"
               DISABLE_REVERSE_GEOCODING: "true"
@@ -212,6 +211,15 @@ spec:
         existingClaim: immich-nfs
         globalMounts:
           - path: *mediaLocation
+      cache:
+        type: persistentVolumeClaim
+        storageClass: ceph-block
+        accessMode: ReadWriteOnce
+        size: 5Gi
+        advancedMounts:
+          server:
+            immich-server:
+              - path: /cache
       machine-learning-cache:
         type: persistentVolumeClaim
         storageClass: ceph-block

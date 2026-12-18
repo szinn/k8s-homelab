@@ -5,8 +5,9 @@ kind: Cluster
 metadata:
   name: immich
 spec:
-  # Immich v2.3.1 requires VectorChord >=0.3 <0.6
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18.0-0.5.3
+  # Immich v4.0.0 requires VectorChord >=0.3 <2 and pgvector >=0.7 <2
+  # (server/src/constants.ts). pgvector comes with the standard image.
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
   instances: 3
   primaryUpdateStrategy: unsupervised
 
@@ -29,6 +30,12 @@ spec:
     parameters:
       max_connections: "500"
       shared_buffers: 512MB
+    extensions:
+      # TensorChord publishes no PostgreSQL 19 build, so this one is from PGSTY.
+      # The tag suffix is the PostgreSQL major: keep it in step with imageName.
+      - name: vchord
+        image:
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
     shared_preload_libraries:
       - "vchord.so"
   affinity:

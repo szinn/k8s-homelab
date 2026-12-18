@@ -99,14 +99,16 @@
       pinDigests: false,
     },
     {
+      description: "pgsty vchord tags are <version>-<PostgreSQL major>; only offer builds for the same major",
       matchDatasources: ["docker"],
-      allowedVersions: "<18.1",
-      matchPackageNames: ["/tensorchord/cloudnative-vectorchord/"],
+      matchPackageNames: ["ghcr.io/pgsty/cnpg/vchord"],
+      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<compatibility>\\d+)$",
+      pinDigests: false,
     },
     {
-      description: "Immich DB backup must match the Postgres 18 server major",
+      description: "Immich DB backup must match the Postgres 19 server major",
       matchDatasources: ["docker"],
-      allowedVersions: "<19",
+      allowedVersions: "<20",
       matchPackageNames: ["docker.io/prodrigestivill/postgres-backup-local"],
     },
     {

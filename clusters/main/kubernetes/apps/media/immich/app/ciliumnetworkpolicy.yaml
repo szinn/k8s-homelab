@@ -6,7 +6,7 @@ metadata:
   name: immich
 specs:
   # Same-app traffic: immich-server calls machine-learning on 3003
-  # (IMMICH_MACHINE_LEARNING_URL). Per-app, not a group: only this one
+  # (machineLearning.urls). Per-app, not a group: only this one
   # direction and port. Select by app.kubernetes.io/controller; the immich
   # CNPG pods share app.kubernetes.io/name=immich. Allow only.
   - description: Server side. immich-server may reach machine-learning on 3003.
