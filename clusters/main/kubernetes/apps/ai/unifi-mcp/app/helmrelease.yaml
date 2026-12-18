@@ -1,0 +1,100 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: unifi-mcp
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  values:
+    defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        serves.policy.home.arpa/envoy-internal: "true" # MCP :3000 via envoy-internal mcp listener
+        enforce.policy.home.arpa/egress: "true" # DNS + UniFi controller (ciliumnetworkpolicy.yaml)
+        enforce.policy.home.arpa/ingress: "true" # envoy-internal and kubelet probes only
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      unifi-mcp:
+        annotations:
+          secret.reloader.stakater.com/reload: unifi-mcp-secret
+        containers:
+          unifi-mcp:
+            image:
+              repository: ghcr.io/sirkirby/unifi-network-mcp
+              tag: 0.59.0
+            env:
+              TZ: America/Toronto
+              UNIFI_HOST: 10.0.0.1
+              UNIFI_MCP_HTTP_ENABLED: "true"
+              UNIFI_MCP_HOST: 0.0.0.0
+              UNIFI_MCP_PORT: &port 3000
+              # Envoy forwards Host with the listener port (:8090); the SDK
+              # only wildcards a ":*" port suffix.
+              UNIFI_MCP_ALLOWED_HOSTS: localhost,127.0.0.1,unifi-mcp.zinn.ca,unifi-mcp.zinn.ca:*
+              # Start read-only: refuse every create/update/delete. Enable
+              # per category with UNIFI_POLICY_NETWORK_<CATEGORY>_<ACTION>=true.
+              UNIFI_POLICY_CREATE: "false"
+              UNIFI_POLICY_UPDATE: "false"
+              UNIFI_POLICY_DELETE: "false"
+            envFrom:
+              - secretRef:
+                  name: unifi-mcp-secret
+            # TCP probes: HTTP probes get a 401 without the bearer token and a
+            # 421 for the kubelet Host header.
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+    service:
+      unifi-mcp:
+        controller: unifi-mcp
+        ports:
+          http:
+            port: *port
+    route:
+      mcp:
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: mcp
+        hostnames:
+          - "{{ .Release.Name }}.zinn.ca"
+        rules:
+          - backendRefs:
+              - identifier: unifi-mcp
+                port: *port
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

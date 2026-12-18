@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: unifi-mcp
+spec:
+  description: >-
+    unifi-mcp talks to the UniFi controller on styx (10.0.0.1) on 443, for
+    the API and the event websocket. One caller and one LAN target, so a
+    per-app policy rather than a capability. Allow only.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: unifi-mcp
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egress:
+    - toCIDR:
+        - 10.0.0.1/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
