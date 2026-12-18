@@ -19,6 +19,13 @@
       "headers": {
         "Authorization": "Bearer ${ISSUEBOSS_API_KEY}"
       }
+    },
+    "unifi-mcp": {
+      "type": "http",
+      "url": "https://unifi-mcp.zinn.ca:8090/mcp",
+      "headers": {
+        "Authorization": "Bearer ${UNIFI_MCP_API_KEY}"
+      }
     }
   }
 }
