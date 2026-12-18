@@ -10,7 +10,10 @@
     "mermaid": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@probelabs/maid-mcp"],
+      "args": [
+        "-y",
+        "@probelabs/maid-mcp"
+      ],
       "env": {}
     },
     "issueboss": {
@@ -25,6 +28,20 @@
       "url": "https://unifi-mcp.zinn.ca:8090/mcp",
       "headers": {
         "Authorization": "Bearer ${UNIFI_MCP_API_KEY}"
+      }
+    },
+    "flux-mcp": {
+      "type": "http",
+      "url": "https://flux-mcp.zinn.ca:8090/mcp",
+      "headers": {
+        "Authorization": "Bearer ${FLUX_MCP_API_KEY}"
+      }
+    },
+    "kubesearch-mcp": {
+      "type": "http",
+      "url": "https://kubesearch-mcp.zinn.ca:8090/mcp",
+      "headers": {
+        "Authorization": "Bearer ${KUBESEARCH_MCP_API_KEY}"
       }
     }
   }

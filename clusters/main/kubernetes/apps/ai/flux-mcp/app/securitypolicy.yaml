@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+# flux-operator-mcp has no authentication of its own; Envoy checks the
+# bearer token before anything reaches the pod.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: flux-mcp
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: flux-mcp
+  apiKeyAuth:
+    credentialRefs:
+      - name: flux-mcp-api-keys
+    extractFrom:
+      - headers:
+          - authorization
+    sanitize: true

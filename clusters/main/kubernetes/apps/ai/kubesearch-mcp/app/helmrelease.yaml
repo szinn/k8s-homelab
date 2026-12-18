@@ -1,0 +1,106 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kubesearch-mcp
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+  values:
+    defaultPodOptions:
+      # Network-policy capabilities (allow only; see cilium/netpols)
+      labels:
+        serves.policy.home.arpa/envoy-internal: "true" # MCP :3000 via envoy-internal mcp listener
+        uses.policy.home.arpa/internet: "true" # kubesearch SQLite releases + repo clones from GitHub
+        enforce.policy.home.arpa/egress: "true" # DNS + internet only
+        enforce.policy.home.arpa/ingress: "true" # envoy-internal and kubelet probes only
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      kubesearch-mcp:
+        annotations:
+          secret.reloader.stakater.com/reload: kubesearch-mcp-secret
+        containers:
+          kubesearch-mcp:
+            image:
+              repository: ghcr.io/perfectra1n/kubesearch-mcp
+              tag: 1.3.0
+            env:
+              TZ: America/Toronto
+              MCP_TRANSPORT: http
+              MCP_HTTP_PORT: &port 3000
+              # Envoy forwards Host with the listener port (:8090)
+              MCP_ALLOWED_HOSTS: kubesearch-mcp.zinn.ca,kubesearch-mcp.zinn.ca:8090
+              KUBESEARCH_CACHE_DIR: /data
+              KUBESEARCH_CLONE_ALLOWED_HOSTS: github.com
+            envFrom:
+              - secretRef:
+                  name: kubesearch-mcp-secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz # 503 until the kubesearch databases are loaded
+                    port: *port
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+    service:
+      kubesearch-mcp:
+        controller: kubesearch-mcp
+        ports:
+          http:
+            port: *port
+    route:
+      mcp:
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: mcp
+        hostnames:
+          - "{{ .Release.Name }}.zinn.ca"
+        rules:
+          - backendRefs:
+              - identifier: kubesearch-mcp
+                port: *port
+    persistence:
+      # ~44 MB of databases plus the warm pool of top repos (~4 MB each);
+      # re-fetched on restart.
+      data:
+        type: emptyDir
+        sizeLimit: 2Gi
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

@@ -10,4 +10,6 @@ resources:
   # Pre Flux-Kustomizations
   - namespace.yaml
   # Flux-Kustomizations
+  - flux-mcp/install.yaml
+  - kubesearch-mcp/install.yaml
   - unifi-mcp/install.yaml
