@@ -14,7 +14,7 @@ Each has `kubernetes/` (what Flux applies), `talos/` and `bootstrap/` inside.
 ## Layout (per cluster, under `clusters/<cluster>/`)
 
 ```text
-mise.toml                                        # cluster env for the shared mise tasks
+mise.toml                                        # cluster env; includes .mise/cluster-tasks (staging also its own .mise/tasks)
 kubernetes/apps/<namespace>/kustomization.yaml   # lists namespace.yaml + each <app>/install.yaml; pulls in components
 kubernetes/apps/<namespace>/<app>/install.yaml   # Flux Kustomization(s) -> app/ (and db/ when the app has a CNPG database)
 kubernetes/apps/<namespace>/<app>/app/           # HelmRelease, ExternalSecret, PVCs, etc.
@@ -34,6 +34,7 @@ A new app has to be added to its namespace's `kustomization.yaml` `resources:`, 
 - **Routing**: use app-template's `route:` (Gateway API), not Ingress. Gateways are `envoy-internal` and `envoy-external` in namespace `network`.
 - **Hostnames**: real domains are hardcoded. There is no `${SECRET_DOMAIN}` substitution.
 - **Secrets**: an `ExternalSecret` reads from the ClusterSecretStore `onepassword-connect` (1Password). No cluster manifests are SOPS-encrypted.
+- **mise tasks**: tasks that act on a cluster live in `.mise/cluster-tasks/<group>/` and load only through `[task_config] includes` in `clusters/<cluster>/mise.toml`, so they exist only as `main run <task>` / `staging run <task>`. `.mise/tasks/` holds only tasks that need no cluster (`format:*`, `k8s:fetch-config`). `includes` replaces a config root's default task dirs, so staging lists its own `.mise/tasks` (proxmox:*, cluster hooks) too.
 - **Local environment**: mise (`.mise/config.toml`) sets env vars, `PATH` (`bin/`) and tools; there is no direnv. Local secrets live in `.mise/env.sops.json`, a SOPS-encrypted JSON file (the only `.sops.yaml` creation rule) that mise decrypts on load. Edit it with `sops .mise/env.sops.json`. Never print `mise env` output: it shows decrypted secrets.
 - **Storage classes**: `ceph-block`, `ceph-filesystem`, `miroir-slow`, `miroir-slow-local`, plus per-app NFS classes.
 - **Image tags**: write plain version tags and don't add `@sha256:` digests yourself. Renovate pins digests on many images; leave existing ones in place.

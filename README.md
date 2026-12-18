@@ -131,7 +131,7 @@ If additional iterations are required, I will usually try and do amended commits
 The repository directories are:
 
 - **.github**: GitHub support files and renovate configuration.
-- **.mise**: mise config (environment, tools), shared tasks (`.mise/tasks`) and per-machine tasks (`.mise/machines`).
+- **.mise**: mise config (environment, tools), tasks that need no cluster (`.mise/tasks`), cluster tasks run through `main`/`staging` (`.mise/cluster-tasks`) and per-machine tasks (`.mise/machines`).
 - **kubernetes**: The clusters themselves.
   - **main**: The main cluster
     - **apps**: The applications to load.

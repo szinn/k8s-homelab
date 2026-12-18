@@ -1,5 +1,5 @@
 ---
-# Read by db:restore and db:restore-all (see .mise/tasks/db/lib.sh); not applied by Flux.
+# Read by db:restore and db:restore-all (see .mise/cluster-tasks/db/lib.sh); not applied by Flux.
 databases:
   - name: immich
     cluster: media/immich

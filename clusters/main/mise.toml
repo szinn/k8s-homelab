@@ -1,5 +1,6 @@
 # Merged on top of the root mise config when run via `main run <task>`
-# (bin/main = mise -C clusters/main "$@").
+# (bin/main = mise -C clusters/main "$@"). Adds the cluster tasks from
+# .mise/cluster-tasks, which the repo root does not list.
 
 [env]
 CLUSTER = "main"                                  # kube context + talosctl --force-context-name
@@ -14,4 +15,8 @@ DB_BACKUP_DIR = "/mnt/atlas/k8s/main/backup/dbms" # dump folder on DB_BACKUP_HOS
 
 # Settings the shared tasks branch on (staging sets different values)
 TALOS_RESET_LABELS = "STATE EPHEMERAL" # keep BOOT: Talos stays installed (bare metal, no ISO)
-BOOTSTRAP_CRDS_FILTER = "true"              # yq CRD-only + --force-conflicts
+BOOTSTRAP_CRDS_FILTER = "true"         # yq CRD-only + --force-conflicts
+
+# Cluster tasks exist only here and in staging, not at the repo root.
+[task_config]
+includes = ["../../.mise/cluster-tasks"]

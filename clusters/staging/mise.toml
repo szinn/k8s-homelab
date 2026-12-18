@@ -1,5 +1,6 @@
 # Merged on top of the root mise config when run via `staging run <task>`
-# (bin/staging = mise -C clusters/staging "$@").
+# (bin/staging = mise -C clusters/staging "$@"). Adds the cluster tasks from
+# .mise/cluster-tasks, which the repo root does not list.
 
 [env]
 CLUSTER = "staging"                           # kube context + talosctl --force-context-name
@@ -21,3 +22,8 @@ BOOTSTRAP_CRDS_FILTER = "true" # CRDs only: the full template would create the c
 PROXMOX_HOST = "ares"
 PROXMOX_VMID_PREFIX = "20"
 PROXMOX_VMS = "1,DE:CA:FF:10:12:10,10.12.0.16 2,DE:CA:FF:10:12:11,10.12.0.17 3,DE:CA:FF:10:12:12,10.12.0.18"
+
+# Cluster tasks exist only here and in main, not at the repo root. includes replaces
+# the default task dirs, so staging's own .mise/tasks (proxmox:*, cluster:*) is listed too.
+[task_config]
+includes = [".mise/tasks", "../../.mise/cluster-tasks"]
