@@ -42,9 +42,9 @@ spec:
   postBuild:
     substitute:
       APP: <app>
-      APP_DISPLAY_NAME: <App>   # client name and group friendly names in the UI
+      APP_DISPLAY_NAME: <App> # client name and group friendly names in the UI
       OIDC_CALLBACK_URL: https://<host>/<callback path>
-      OIDC_LAUNCH_URL: https://<host>   # app link on the Pocket ID dashboard
+      OIDC_LAUNCH_URL: https://<host> # app link on the Pocket ID dashboard
   prune: true
   interval: 1h
 ```
