@@ -1,30 +1,95 @@
 #!/usr/bin/env bash
-#MISE description="Wipe the storage disks (TALOS_WIPE_WORKER_DISKS) on worker nodes in maintenance mode"
+#MISE description="Wipe the Ceph and Miroir disks on worker nodes in maintenance mode"
 #USAGE arg "[node]" help="One worker node (default: every worker)"
-# For a rebuild after talos:reset-cluster: clears the old Ceph OSD and Miroir/LVM
-# signatures, or Rook refuses the OSD disks. Works only in maintenance mode
-# (--insecure), so an installed node rejects it. Shows what's left on the disks.
+#USAGE flag "--dry-run" help="Only show which disks would be wiped and how (works on running nodes too)"
+# Rebuild step 2: talos:reset-cluster, then this, then talos:verify-disks, then
+# bootstrap. Disks are found by by-id path (Rook HelmRelease for Ceph, the node's
+# RawVolumeConfig miroir-slow for Miroir), never by nvme name. Talos activates LVM
+# even in maintenance mode, so the Miroir volume group and PV are removed with
+# `wipe vg`/`wipe pv` before the whole disk is wiped; a blank disk lets Talos
+# recreate r-miroir-slow at bootstrap. Safe to rerun. Ends with talos:verify-disks.
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
-: "${TALOS_WIPE_WORKER_DISKS:?no storage disks to wipe on this cluster}"
 
-if [[ -n "${usage_node:-}" ]]; then
-  [[ "$(node_role "$usage_node")" == "worker" ]] || { echo "$usage_node isn't a worker node" >&2; exit 1; }
-  nodes=("$usage_node")
-else
-  nodes=()
-  for f in "$TALOS_DIR"/nodes/worker/*.yaml.j2; do [[ -f "$f" ]] && nodes+=("$(basename "$f" .yaml.j2)"); done
+dry_run="${usage_dry_run:-false}"
+vg="vg-miroir-slow"
+
+fallback() {
+  cat >&2 <<EOF
+$1: couldn't remove the Miroir LVM in maintenance mode. Manual fallback:
+  bootstrap with Miroir suspended, then on $1 from a privileged pod (hostPID, /dev
+  hostPath): vgchange -an $vg (udev sync off) and wipefs -a on the r-miroir-slow
+  partition; resume Miroir afterwards.
+EOF
+}
+
+# Wipes (or, with --dry-run, describes) one worker. Returns non-zero on failure.
+# Called in an `||` list, where set -e is off: every step checks itself.
+wipe_node() {
+  local node="$1" api out role path dev state part lines=()
+  api="$(node_api "$node")" || return 1
+  if [[ "$dry_run" != "true" && -z "$api" ]]; then
+    echo "$node: still running Talos, not in maintenance mode; run talos:reset-cluster first" >&2
+    return 1
+  fi
+  out="$(storage_disks "$node")" || return 1
+  [[ -n "$out" ]] && mapfile -t lines <<<"$out"
+  if ((${#lines[@]} == 0)); then
+    echo "$node: no Ceph or Miroir disk configured; skipping"
+    return 0
+  fi
+  # Resolve every disk before wiping any.
+  declare -A devs=()
+  for l in "${lines[@]}"; do
+    read -r role path <<<"$l"
+    devs[$role]="$(resolve_disk "$node" "$api" "$role" "$path")" || return 1
+  done
+  for l in "${lines[@]}"; do
+    read -r role path <<<"$l"
+    dev="${devs[$role]}"
+    state="$(disk_state "$node" "$api" "$dev")" || return 1
+    part="$(grep -oE '[^ ]+:lvm2-pv' <<<"$state" | cut -d: -f1 || true)"
+    local steps=()
+    if [[ "$role" == "miroir" && -n "$part" ]]; then
+      steps+=("wipe vg $vg (if present)" "wipe pv /dev/$part")
+    fi
+    [[ -n "$state" ]] && steps+=("wipe disk ${dev#/dev/}")
+    local plan="nothing to do"
+    ((${#steps[@]})) && plan="$(printf '%s, ' "${steps[@]}")" && plan="${plan%, }"
+    echo "$node: $role $path -> $dev [${state:-blank}] -> $plan"
+    [[ "$dry_run" == "true" ]] && continue
+
+    if [[ "$role" == "miroir" && -n "$part" ]]; then
+      if tnode "$node" "$api" get vgs "$vg" >/dev/null 2>&1 ||
+        ! tnode "$node" "$api" get vgs >/dev/null 2>&1; then
+        tnode "$node" "$api" wipe vg "$vg" || { fallback "$node"; return 1; }
+      fi
+      tnode "$node" "$api" wipe pv "/dev/$part" || { fallback "$node"; return 1; }
+    fi
+    if [[ -n "$state" ]]; then
+      tnode "$node" "$api" wipe disk "${dev#/dev/}" || {
+        [[ "$role" == "miroir" ]] && fallback "$node"
+        return 1
+      }
+    fi
+  done
+}
+
+nodes_out="$(target_workers "${usage_node:-}")"
+nodes=()
+[[ -n "$nodes_out" ]] && mapfile -t nodes <<<"$nodes_out"
+failed=()
+for node in "${nodes[@]}"; do
+  wipe_node "$node" || failed+=("$node")
+done
+if [[ "$dry_run" == "true" ]]; then
+  ((${#failed[@]} == 0)) || { echo "Couldn't resolve: ${failed[*]}" >&2; exit 1; }
+  exit 0
 fi
-
-read -ra disks <<<"$TALOS_WIPE_WORKER_DISKS"
-for node in "${nodes[@]}"; do
-  echo "$node: wiping ${disks[*]}"
-  talosctl -e "$node" -n "$node" wipe disk --insecure "${disks[@]}"
-done
-for node in "${nodes[@]}"; do
-  echo "$node: volumes left on ${disks[*]} (expect none with a filesystem, LVM or Ceph type):"
-  talosctl -e "$node" -n "$node" get discoveredvolumes --insecure -o json |
-    jq -r --arg re "^($(tr ' ' '|' <<<"$TALOS_WIPE_WORKER_DISKS"))" \
-      'select(.metadata.id | test($re)) | "  \(.metadata.id) \(.spec.name // "-") \(.spec.label // "")"'
-done
+if ((${#failed[@]})); then
+  echo "Wipe failed on: ${failed[*]} (fix, then rerun talos:wipe-disks <node>)" >&2
+fi
+echo
+mise -C "${CLUSTER_DIR:?}" run talos:verify-disks ${usage_node:+"$usage_node"} || exit 1
+((${#failed[@]} == 0))

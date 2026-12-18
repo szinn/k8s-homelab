@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+#MISE description="Check that worker nodes are ready for bootstrap: maintenance mode, storage disks blank"
+#USAGE arg "[node]" help="One worker node (default: every worker)"
+# Rebuild step 3, after talos:wipe-disks (which also runs it). Read-only. A worker
+# is ready when it answers in maintenance mode, its Ceph and Miroir disks (by by-id
+# path, see talos:wipe-disks) each resolve to one device with no partitions or
+# signatures left, and its system disk still has the Talos META and STATE partitions.
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+# Prints the reasons <node> isn't ready, one per line; nothing means ready.
+check_node() {
+  local node="$1" api out role path dev state lines=() i
+  if ! api="$(node_api "$node" 2>&1)"; then
+    echo "$api"
+    return
+  fi
+  [[ -n "$api" ]] || { echo "not in maintenance mode (run talos:reset-cluster)"; return; }
+  out="$(storage_disks "$node" 2>&1)" || { echo "$out"; return; }
+  [[ -n "$out" ]] && mapfile -t lines <<<"$out"
+  ((${#lines[@]})) || { echo "no Ceph or Miroir disk configured"; return; }
+  for l in "${lines[@]}"; do
+    read -r role path <<<"$l"
+    dev="$(resolve_disk "$node" "$api" "$role" "$path" 2>&1)" || { echo "$dev"; continue; }
+    # discoveredvolumes can lag a wipe by a few seconds.
+    for i in 1 2 3; do
+      state="$(disk_state "$node" "$api" "$dev")" || state="(can't read volumes)"
+      [[ -z "$state" ]] && break
+      ((i < 3)) && sleep 5
+    done
+    [[ -z "$state" ]] || echo "$role disk $dev not blank: $state"
+  done
+  tnode "$node" "$api" get discoveredvolumes -o json |
+    jq -es '[.[] | .spec.partition_label] | (index("META") != null and index("STATE") != null)' >/dev/null ||
+    echo "no disk with Talos META and STATE partitions (system disk wiped?)"
+}
+
+nodes_out="$(target_workers "${usage_node:-}")"
+nodes=()
+[[ -n "$nodes_out" ]] && mapfile -t nodes <<<"$nodes_out"
+bad=0
+for node in "${nodes[@]}"; do
+  reasons="$(check_node "$node")"
+  if [[ -z "$reasons" ]]; then
+    echo "$node: ready"
+  else
+    bad=1
+    reasons="${reasons//$'\n'"$node: "/$'\n'}"
+    reasons="${reasons#"$node: "}"
+    echo "$node: not ready: ${reasons//$'\n'/; }"
+  fi
+done
+exit "$bad"

@@ -5,7 +5,8 @@
 # With TALOS_RESET_LABELS empty (staging), Talos wipes the whole system disk.
 # When it's set (main: "STATE EPHEMERAL"), only those partitions are wiped, so
 # Talos stays installed and the node boots into maintenance mode. Storage disks
-# (Ceph, Miroir) are never wiped here: see talos:wipe-disks.
+# (Ceph, Miroir) are never wiped here: after reset-cluster, run talos:wipe-disks
+# and talos:verify-disks before bootstrap.
 # After a reboot, waits for the node to answer in maintenance mode (up to
 # TALOS_RESET_WAIT, default 15m); talosctl's own --wait can't authenticate there.
 set -euo pipefail

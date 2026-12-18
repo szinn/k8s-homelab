@@ -14,7 +14,4 @@ DB_BACKUP_DIR = "/mnt/atlas/k8s/main/backup/dbms" # dump folder on DB_BACKUP_HOS
 
 # Settings the shared tasks branch on (staging sets different values)
 TALOS_RESET_LABELS = "STATE EPHEMERAL" # keep BOOT: Talos stays installed (bare metal, no ISO)
-# Storage disks on worker nodes (Ceph OSD + Miroir), wiped by talos:wipe-disks in
-# maintenance mode. Which is which varies by node, so both are listed.
-TALOS_WIPE_WORKER_DISKS = "nvme0n1 nvme1n1"
 BOOTSTRAP_CRDS_FILTER = "true"              # yq CRD-only + --force-conflicts
