@@ -35,7 +35,7 @@ spec:
           kubesearch-mcp:
             image:
               repository: ghcr.io/perfectra1n/kubesearch-mcp
-              tag: 1.3.0
+              tag: 1.3.0@sha256:4620f09fffb30672b429b9bbffb8a657d34dcee420729598c3f65732a3c89079
             env:
               TZ: America/Toronto
               MCP_TRANSPORT: http
