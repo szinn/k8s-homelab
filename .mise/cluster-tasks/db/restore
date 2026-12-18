@@ -168,9 +168,12 @@ ssh "$DB_BACKUP_HOST" cat "$dump" | gunzip -c | "${filter[@]}" |
 echo "Restoring $db (psql runs in the pod, log $logf)"
 # setsid + nohup: psql keeps running after this exec session ends. The log ends
 # with an rc= line once psql exits.
+# synchronous_commit=off: the dumps are one autocommitted INSERT per row, and
+# waiting for a WAL flush to Ceph on each took immich 27 minutes. A crash
+# mid-restore means rerunning it anyway; the CHECKPOINT below makes it durable.
 runner='psql -v ON_ERROR_STOP=1 -q -d postgres -f "$1" >"$2" 2>&1; echo "rc=$?" >>"$2"'
 pod_stage="running"
-podsh 'rm -f "$3"; PGOPTIONS="-c client_min_messages=warning" setsid nohup sh -c "$1" sh "$2" "$3" </dev/null >/dev/null 2>&1 &' \
+podsh 'rm -f "$3"; PGOPTIONS="-c client_min_messages=warning -c synchronous_commit=off" setsid nohup sh -c "$1" sh "$2" "$3" </dev/null >/dev/null 2>&1 &' \
   "$runner" "$sqlf" "$logf"
 
 start=$SECONDS rc="" shown=0
@@ -199,6 +202,7 @@ if [[ "$rc" != "0" ]]; then
   echo "The log stays at $cns/$primary:$logf" >&2
   exit 1
 fi
+pg -c "CHECKPOINT;"
 podsh 'rm -f "$1" "$2"' "$sqlf" "$logf"
 pod_stage=""
 
