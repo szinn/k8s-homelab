@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Client and groups come from components/pocket-id-client (see install.yaml)
+resources: []
+patches:
+  # Target by kind: the name is still ${APP} here.
+  - target:
+      kind: PocketIDOIDCClient
+    patch: |-
+      # Linking an account from the web user settings
+      - op: add
+        path: /spec/callbackUrls/-
+        value: https://photos.zinn.ca/user-settings
+      # iOS and Android apps
+      - op: add
+        path: /spec/callbackUrls/-
+        value: app.immich:///oauth-callback
