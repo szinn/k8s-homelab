@@ -57,3 +57,31 @@ spec:
   wait: false
   interval: 30m
   timeout: 5m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: wikijs-pocket-id
+spec:
+  targetNamespace: self-hosted
+  path: ./clusters/main/kubernetes/apps/self-hosted/wikijs/pocket-id
+  sourceRef:
+    kind: ExternalArtifact
+    name: wikijs
+    namespace: flux-system
+  components:
+    - ../../../../components/pocket-id-client
+  dependsOn:
+    - name: pocket-id-instance
+      namespace: security
+  postBuild:
+    substitute:
+      APP: wikijs
+      APP_DISPLAY_NAME: Wiki.js
+      # The provider is set up in the Wiki.js admin UI (stored in Postgres), and
+      # the UUID is its ID. Deleting and re-adding it there changes this URL.
+      OIDC_CALLBACK_URL: https://wiki.zinn.ca/_api/auth/1d85a865-8b78-4eee-b17f-5d49aa90d39e/callback
+      OIDC_LAUNCH_URL: https://wiki.zinn.ca
+  prune: true
+  interval: 1h
