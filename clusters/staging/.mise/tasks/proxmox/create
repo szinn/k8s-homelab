@@ -21,7 +21,7 @@ for i in "${!vm_ns[@]}"; do
     --name "stage-$n" --description "stage-$n" \
     --ide0 "$iso,media=cdrom" \
     --boot "'order=ide0;scsi0'" \
-    --memory 24576 --balloon 0 \
+    --memory 16384 --balloon 0 \
     --sockets 1 --cores 8 --cpu host \
     --scsihw virtio-scsi-pci \
     --vga type=virtio,memory=32 \
