@@ -14,7 +14,8 @@ spec:
         mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
         operation: copy
       ref:
-        tag: 5.26.0
+        # 5.26.0 restarts Grafana in a loop (grafana/grafana-operator#3058); wait for a later release
+        tag: 5.25.0
       url: oci://ghcr.io/grafana/helm-charts/grafana-operator
   values:
     # Network-policy capabilities (allow only; see cilium/netpols)
