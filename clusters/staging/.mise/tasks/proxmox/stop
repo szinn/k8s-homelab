@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-#MISE description="Shut down the staging VMs (ACPI shutdown, hard stop after 2 minutes)"
+#MISE description="Shut down the staging VMs (ACPI shutdown, hard stop after 30 seconds)"
 #MISE alias="stop"
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-# In parallel: each VM gets up to 120s to shut down cleanly before --forceStop.
+# In parallel: each VM gets up to 30s to shut down cleanly before --forceStop.
+# Longer rarely helps: with every node going down at once, pods that still hold
+# Ceph volumes probably block on storage that is already gone.
 pids=()
 for n in "${vm_ns[@]}"; do
   id="$(vmid "$n")"
@@ -14,7 +16,7 @@ for n in "${vm_ns[@]}"; do
     continue
   fi
   echo "$id: shutting down"
-  pve qm shutdown "$id" --timeout 120 --forceStop 1 &
+  pve qm shutdown "$id" --timeout 30 --forceStop 1 &
   pids+=("$!")
 done
 status=0
