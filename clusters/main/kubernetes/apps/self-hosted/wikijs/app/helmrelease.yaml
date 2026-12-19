@@ -48,7 +48,7 @@ spec:
             image:
               repository: ghcr.io/requarks/wiki
               pullPolicy: IfNotPresent
-              tag: 3.0.1@sha256:6e9987cc7f0f583f73591fbdf318fe94c6ba76616913e6c8f833b7a1960cd31d
+              tag: 3.10.2@sha256:a6b0712436ce9e6c9f74a006442bc30d7cfc68b0697e6633e5b30975724ae23c
             env:
               TZ: America/Toronto
               LOG_LEVEL: info
