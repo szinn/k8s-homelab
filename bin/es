@@ -1,0 +1,7 @@
+#!/usr/bin/env fish
+# Open the staging cluster's apps directory in Emacs. Uses fish because `e` is a fish function.
+set -q REPO_ROOT; or begin
+    echo "es: REPO_ROOT not set; run via mise" >&2
+    exit 1
+end
+e $REPO_ROOT/clusters/staging/kubernetes/apps

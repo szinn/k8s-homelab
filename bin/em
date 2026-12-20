@@ -1,0 +1,7 @@
+#!/usr/bin/env fish
+# Open the main cluster's apps directory in Emacs. Uses fish because `e` is a fish function.
+set -q REPO_ROOT; or begin
+    echo "em: REPO_ROOT not set; run via mise" >&2
+    exit 1
+end
+e $REPO_ROOT/clusters/main/kubernetes/apps
