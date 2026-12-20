@@ -1,7 +1,10 @@
 #!/usr/bin/env fish
-# Open the main cluster's apps directory in Emacs. Uses fish because `e` is a fish function.
+# Open the main cluster's apps directory in Emacs, or paths under it,
+# e.g. `em` or `em media/plex`. Uses fish because `e` is a fish function.
 set -q REPO_ROOT; or begin
     echo "em: REPO_ROOT not set; run via mise" >&2
     exit 1
 end
-e $REPO_ROOT/clusters/main/kubernetes/apps
+set -l apps $REPO_ROOT/clusters/main/kubernetes/apps
+set -q argv[1]; or set argv .
+e $apps/$argv
