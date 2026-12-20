@@ -34,7 +34,7 @@ spec:
           main:
             image:
               repository: ghcr.io/lissy93/dashy
-              tag: 4.10.6@sha256:694b0db70c474e7fda606a663b6f22fbb7226eb1df8cbee4c361a23cc4688112
+              tag: 4.10.7@sha256:ce444970dd9346ad95c055d9219f74774aede832a9f7f8a74a647317d3d4b50a
             env:
               TZ: America/Toronto
               DISABLE_CONFIG_BACKUPS: true
