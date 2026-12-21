@@ -42,6 +42,13 @@ spec:
           securityContext:
             fsGroup: 1000
             fsGroupChangePolicy: "OnRootMismatch"
+          # With the cluster resolver, ndots:5 makes 2-dot external names
+          # (irc.irchighway.net, api.hardcover.app) hit CoreDNS NODATA on the
+          # first search domain and fail. ndots:2 tries them absolute first.
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "2"
 
         initContainers:
           # wg-quick needs src_valid_mark=1 in the pod netns; /proc/sys is
@@ -89,7 +96,10 @@ spec:
               PUID: 1000
               PGID: 1000
               USING_WIREGUARD: true
-              WIREGUARD_DNS: "1.1.1.1,8.8.8.8"
+              # Keep the pod's own resolv.conf (CoreDNS, off-tunnel via
+              # LAN_NETWORK) so *.svc.cluster.local names like Prowlarr and
+              # SABnzbd resolve. The default overwrites it with public DNS.
+              WIREGUARD_ENFORCE_DNS: false
               # Keep only cluster + node networks off-tunnel. The default
               # (all RFC1918) also catches PIA's in-tunnel DNS (10.0.0.243),
               # sending it out eth0 where nothing answers.
