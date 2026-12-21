@@ -14,6 +14,7 @@ resources:
   - blackbox-exporter/install.yaml
   - gatus/install.yaml
   - grafana/install.yaml
+  - grafana-mcp/install.yaml
   - kromgo/install.yaml
   - kube-prometheus-stack/install.yaml
   - kube-state-metrics/install.yaml

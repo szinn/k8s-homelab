@@ -43,6 +43,13 @@
       "headers": {
         "Authorization": "Bearer ${KUBESEARCH_MCP_API_KEY}"
       }
+    },
+    "grafana-mcp": {
+      "type": "http",
+      "url": "https://grafana-mcp.zinn.ca:8090/mcp",
+      "headers": {
+        "Authorization": "Bearer ${GRAFANA_MCP_API_KEY}"
+      }
     }
   }
 }

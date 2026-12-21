@@ -1,0 +1,50 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: cap-uses-grafana
+specs:
+  - description: >-
+      Consumer side. uses.policy.home.arpa/grafana=true pods (grafana-mcp) may reach
+      the Grafana API on 3000.
+    endpointSelector:
+      matchLabels:
+        uses.policy.home.arpa/grafana: "true"
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      # The Grafana operator labels its pods "app: <instance name>".
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: observability
+              app: grafana
+        toPorts:
+          - ports:
+              - port: "3000"
+                protocol: TCP
+    ingress:
+      # Replies: with socketLB.hostNamespaceOnly=true (required, see cilium
+      # HelmRelease) a Service reply reaches the consumer reverse-NATed to the
+      # ClusterIP and is policy-checked as new ingress.
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: observability
+              app: grafana
+  - description: Resource side. Grafana accepts labelled consumers on 3000.
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: observability
+        app: grafana
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              uses.policy.home.arpa/grafana: "true"
+        toPorts:
+          - ports:
+              - port: "3000"
+                protocol: TCP

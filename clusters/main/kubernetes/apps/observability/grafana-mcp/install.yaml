@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: grafana-mcp
+spec:
+  targetNamespace: observability
+  path: ./clusters/main/kubernetes/apps/observability/grafana-mcp/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: grafana-mcp
+    namespace: flux-system
+  dependsOn:
+    - name: grafana-instance # GrafanaServiceAccount needs the Grafana instance
+  interval: 1h
+  timeout: 5m
+  prune: true
+  wait: false

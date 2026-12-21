@@ -7,3 +7,4 @@ resources:
   - secrets.yaml
   - helmrelease.yaml
   - ciliumnetworkpolicy.yaml
+  - cap-uses-grafana.yaml

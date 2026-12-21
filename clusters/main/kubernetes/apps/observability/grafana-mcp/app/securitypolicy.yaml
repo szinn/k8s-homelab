@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+# mcp-grafana authenticates to Grafana with its own service account token, not
+# the caller's; Envoy checks the bearer token before anything reaches the pod.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: grafana-mcp
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: grafana-mcp
+  apiKeyAuth:
+    credentialRefs:
+      - name: grafana-mcp-api-keys
+    extractFrom:
+      - headers:
+          - authorization
+    sanitize: true
