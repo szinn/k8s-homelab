@@ -38,7 +38,7 @@ spec:
           immich-server:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
+              tag: v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
             env:
               TZ: "America/Toronto"
               IMMICH_CONFIG_FILE: /config/immich-config.yaml
@@ -96,7 +96,7 @@ spec:
             # .renovaterc.json5): the ghcr tag list is too large to page.
             image:
               repository: ghcr.io/immich-app/immich-machine-learning
-              tag: v4.0.0
+              tag: v4.0.1
             env:
               TZ: "America/Toronto"
               REDIS_HOSTNAME: *redisHost
