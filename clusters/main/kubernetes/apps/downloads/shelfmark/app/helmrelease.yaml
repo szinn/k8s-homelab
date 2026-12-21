@@ -93,6 +93,20 @@ spec:
               # (all RFC1918) also catches PIA's in-tunnel DNS (10.0.0.243),
               # sending it out eth0 where nothing answers.
               LAN_NETWORK: "10.200.0.0/16,10.201.0.0/16,10.11.0.0/16"
+              # Anna's Archive is gone: turn off Direct Download (AA, LibGen,
+              # Z-Library, Welib, OceanofPDF). ENV overrides the saved setting.
+              DIRECT_DOWNLOAD_ENABLED: false
+              # IRC release source (IRCHighway #ebooks, DCC over the tunnel)
+              IRC_SERVER: irc.irchighway.net
+              IRC_PORT: 6697
+              IRC_USE_TLS: true
+              IRC_CHANNEL: ebooks
+              IRC_NICK:
+                valueFrom:
+                  secretKeyRef:
+                    name: shelfmark-secret
+                    key: IRC_NICK
+              IRC_SEARCH_BOT: search
             probes:
               liveness: &probe
                 enabled: true
