@@ -102,6 +102,15 @@
       "mcp__issueboss__update_issue"
     ]
   },
-  "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": ["github", "issueboss", "mermaid"]
+  "enableAllProjectMcpServers": false,
+  "enabledMcpjsonServers": [],
+  "disabledMcpjsonServers": [
+    "flux-mcp",
+    "github",
+    "grafana-mcp",
+    "issueboss",
+    "kubesearch-mcp",
+    "mermaid",
+    "unifi-mcp"
+  ]
 }
