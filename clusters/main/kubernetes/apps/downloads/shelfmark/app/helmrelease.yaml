@@ -13,6 +13,7 @@ spec:
     defaultPodOptions:
       # Network-policy capabilities (allow only; see cilium/netpols)
       labels:
+        group.policy.home.arpa/downloads: "true" # Prowlarr + SABnzbd
         uses.policy.home.arpa/internet: "true" # VPN (wireguard)
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
         enforce.policy.home.arpa/egress: "true"
@@ -107,6 +108,24 @@ spec:
                     name: shelfmark-secret
                     key: IRC_NICK
               IRC_SEARCH_BOT: search
+              # Usenet: search via Prowlarr, download via SABnzbd. SABnzbd
+              # completes jobs into /downloads on the same NFS share, mounted
+              # here at the same path so Shelfmark can import them.
+              PROWLARR_ENABLED: true
+              PROWLARR_URL: http://prowlarr.downloads.svc.cluster.local:9696
+              PROWLARR_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: shelfmark-secret
+                    key: PROWLARR_API_KEY
+              PROWLARR_USENET_CLIENT: sabnzbd
+              SABNZBD_URL: http://sabnzbd.downloads.svc.cluster.local:8080
+              SABNZBD_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: shelfmark-secret
+                    key: SABNZBD_API_KEY
+              SABNZBD_CATEGORY: books
             probes:
               liveness: &probe
                 enabled: true
@@ -149,6 +168,8 @@ spec:
         globalMounts:
           - path: /bookdrop
             subPath: BookLibrary/Bookdrop
+          - path: /downloads
+            subPath: Downloads
 
       wireguard-config:
         enabled: true
