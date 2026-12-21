@@ -44,6 +44,9 @@ spec:
               # Read-only. Loki/VictoriaLogs and Prometheus have their own query
               # tools; query_datasource stays Prometheus-only under this flag.
               - --disable-write
+              # No Grafana IRM plugin here: its tools only 404.
+              - --disable-incident
+              - --disable-oncall
               # Envoy forwards Host with the listener port (:8090)
               - --allowed-hosts=grafana-mcp.zinn.ca,grafana-mcp.zinn.ca:8090
               # Separate listener without the Host check, for the probes
