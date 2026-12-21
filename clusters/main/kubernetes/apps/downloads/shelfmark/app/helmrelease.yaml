@@ -14,7 +14,7 @@ spec:
       # Network-policy capabilities (allow only; see cilium/netpols)
       labels:
         group.policy.home.arpa/downloads: "true" # Prowlarr + SABnzbd
-        uses.policy.home.arpa/internet: "true" # VPN (wireguard)
+        uses.policy.home.arpa/internet: "true" # Hardcover, IRC
         serves.policy.home.arpa/envoy-internal: "true" # web UI via envoy-internal
         enforce.policy.home.arpa/egress: "true"
         enforce.policy.home.arpa/ingress: "true"
@@ -42,7 +42,7 @@ spec:
           securityContext:
             fsGroup: 1000
             fsGroupChangePolicy: "OnRootMismatch"
-          # With the cluster resolver, ndots:5 makes 2-dot external names
+          # The default ndots:5 makes 2-dot external names
           # (irc.irchighway.net, api.hardcover.app) hit CoreDNS NODATA on the
           # first search domain and fail. ndots:2 tries them absolute first.
           dnsConfig:
@@ -50,64 +50,21 @@ spec:
               - name: ndots
                 value: "2"
 
-        initContainers:
-          # wg-quick needs src_valid_mark=1 in the pod netns; /proc/sys is
-          # read-only for unprivileged containers and the sysctl is not on
-          # kubelet's safe list, so set it here.
-          sysctl:
+        containers:
+          shelfmark:
             image: &image
               repository: ghcr.io/calibrain/shelfmark
               tag: v1.8.0@sha256:651adb415c529b5e0764522a28fcae0f1a4f41c1ae3ef7df1052a97b9762a733
-            command:
-              - sysctl
-              - -w
-              - net.ipv4.conf.all.src_valid_mark=1
-            securityContext:
-              privileged: true
-              runAsUser: 0
-
-        containers:
-          shelfmark:
-            image: *image
-            # Image defaults to iptables-legacy; Talos only supports nftables,
-            # so wg-quick fails on the legacy 'raw' table. Switch to nft first.
-            # The pod netns outlives container restarts, so clear any wg0,
-            # policy rules and firewall state left by a previous attempt.
-            command:
-              - /bin/sh
-              - -c
-              - |
-                for t in iptables ip6tables; do
-                  update-alternatives --set "$t" "/usr/sbin/$t-nft" >/dev/null
-                done
-                ip link delete wg0 2>/dev/null || true
-                while ip -4 rule delete table 51820 2>/dev/null; do :; done
-                while ip -4 rule delete table main suppress_prefixlength 0 2>/dev/null; do :; done
-                for tbl in filter nat mangle raw; do
-                  iptables -t "$tbl" -F 2>/dev/null || true
-                  iptables -t "$tbl" -X 2>/dev/null || true
-                done
-                iptables -P OUTPUT ACCEPT 2>/dev/null || true
-                exec /app/entrypoint.sh
             env:
               CACHE_DIR: /cache
               INGEST_DIR: /bookdrop
               LOG_LEVEL: DEBUG
               PUID: 1000
               PGID: 1000
-              USING_WIREGUARD: true
-              # Keep the pod's own resolv.conf (CoreDNS, off-tunnel via
-              # LAN_NETWORK) so *.svc.cluster.local names like Prowlarr and
-              # SABnzbd resolve. The default overwrites it with public DNS.
-              WIREGUARD_ENFORCE_DNS: false
-              # Keep only cluster + node networks off-tunnel. The default
-              # (all RFC1918) also catches PIA's in-tunnel DNS (10.0.0.243),
-              # sending it out eth0 where nothing answers.
-              LAN_NETWORK: "10.200.0.0/16,10.201.0.0/16,10.11.0.0/16"
               # Anna's Archive is gone: turn off Direct Download (AA, LibGen,
               # Z-Library, Welib, OceanofPDF). ENV overrides the saved setting.
               DIRECT_DOWNLOAD_ENABLED: false
-              # IRC release source (IRCHighway #ebooks, DCC over the tunnel)
+              # IRC release source (IRCHighway #ebooks)
               IRC_SERVER: irc.irchighway.net
               IRC_PORT: 6697
               IRC_USE_TLS: true
@@ -160,18 +117,13 @@ spec:
                 memory: 128Mi
               limits:
                 memory: 2Gi
-            # entrypoint.sh must start as root to bring up wg0 and the
-            # kill-switch, then drops to PUID/PGID via gosu. It writes to
-            # /etc/wireguard, /etc/resolv.conf and /app, so the rootfs is rw.
+            # entrypoint.sh starts as root to fix ownership, then drops to
+            # PUID/PGID via gosu. It writes to /app, so the rootfs is rw.
             securityContext:
               runAsUser: 0
               runAsGroup: 0
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
-              capabilities:
-                add:
-                  - NET_ADMIN
-                  - NET_RAW
     persistence:
       nfs-nas-media:
         existingClaim: downloads-media
@@ -180,19 +132,6 @@ spec:
             subPath: BookLibrary/Bookdrop
           - path: /downloads
             subPath: Downloads
-
-      wireguard-config:
-        enabled: true
-        type: secret
-        name: shelfmark-secret
-        items:
-          - key: wireguard_config
-            path: wg0.conf
-        defaultMode: 256
-        globalMounts:
-          - path: /config/wg0.conf
-            subPath: wg0.conf
-            readOnly: true
 
       tmpfs:
         type: emptyDir
