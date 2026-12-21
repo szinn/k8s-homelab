@@ -35,7 +35,7 @@ spec:
           grafana-mcp:
             image:
               repository: grafana/mcp-grafana
-              tag: 2.10.0
+              tag: 2.10.0@sha256:9386f8f1779b6bdbe25e50b54754348bbea39f1e37894f4e1601c18e2cef983d
             # Appended to the image ENTRYPOINT (--transport sse --address
             # 0.0.0.0:8000); the later flags win.
             args:
