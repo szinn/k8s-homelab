@@ -10,10 +10,7 @@
     "mermaid": {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "-y",
-        "@probelabs/maid-mcp"
-      ],
+      "args": ["-y", "@probelabs/maid-mcp"],
       "env": {}
     },
     "issueboss": {
