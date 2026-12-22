@@ -258,10 +258,6 @@ data:
             href: https://excalidraw.com
             siteMonitor: https://excalidraw.com
             icon: excalidraw.png
-        - Stirling PDF:
-            href: https://pdf-tool.{{HOMEPAGE_VAR_SECRET_DOMAIN_NAME}}
-            siteMonitor: https://pdf-tool.{{HOMEPAGE_VAR_SECRET_DOMAIN_NAME}}
-            icon: https://raw.githubusercontent.com/Stirling-Tools/Stirling-PDF/main/docs/stirling.png
         - Home Code:
             href: https://ha-code.{{HOMEPAGE_VAR_SECRET_DOMAIN_NAME}}
             siteMonitor: https://ha-code.{{HOMEPAGE_VAR_SECRET_DOMAIN_NAME}}
