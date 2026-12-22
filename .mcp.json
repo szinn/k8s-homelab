@@ -30,6 +30,13 @@
         "Authorization": "Bearer ${UNIFI_MCP_API_KEY}"
       }
     },
+    "unifi-protect-mcp": {
+      "type": "http",
+      "url": "https://unifi-protect-mcp.zinn.ca:8090/mcp",
+      "headers": {
+        "Authorization": "Bearer ${UNIFI_MCP_API_KEY}"
+      }
+    },
     "flux-mcp": {
       "type": "http",
       "url": "https://flux-mcp.zinn.ca:8090/mcp",

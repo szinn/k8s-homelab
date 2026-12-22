@@ -13,3 +13,4 @@ resources:
   - flux-mcp/install.yaml
   - kubesearch-mcp/install.yaml
   - unifi-mcp/install.yaml
+  - unifi-protect-mcp/install.yaml

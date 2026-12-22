@@ -111,6 +111,7 @@
     "issueboss",
     "kubesearch-mcp",
     "mermaid",
-    "unifi-mcp"
+    "unifi-mcp",
+    "unifi-protect-mcp"
   ]
 }
