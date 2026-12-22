@@ -103,8 +103,7 @@
     ]
   },
   "enableAllProjectMcpServers": false,
-  "enabledMcpjsonServers": [],
-  "disabledMcpjsonServers": [
+  "enabledMcpjsonServers": [
     "flux-mcp",
     "github",
     "grafana-mcp",
@@ -113,5 +112,6 @@
     "mermaid",
     "unifi-mcp",
     "unifi-protect-mcp"
-  ]
+  ],
+  "disabledMcpjsonServers": []
 }
