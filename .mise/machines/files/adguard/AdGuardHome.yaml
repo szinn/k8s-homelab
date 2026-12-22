@@ -111,42 +111,34 @@ statistics:
   interval: 24h
   enabled: true
 filters:
-  - enabled: true
-    url: https://raw.githubusercontent.com/szinn/k8s-homelab/refs/heads/main/.mise/machines/files/adguard/local-allow-filter.txt
-    name: Local allowed list
+  - name: Local allowed list
     id: 1
-  - enabled: true
-    url: https://github.com/szinn/k8s-homelab/releases/download/adguard/hosts-adguard.blacklist
-    name: Homelab block list
+    url: https://raw.githubusercontent.com/szinn/k8s-homelab/refs/heads/main/.mise/machines/files/adguard/local-allow-filter.txt
+    enabled: true
+  - name: HaCeZi Multi PRO
+    id: 10
+    url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt
+    enabled: true
+  - name: HaCeZi Threat Intelligence Feeds
+    id: 11
+    url: https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.txt
+    enabled: true
+  - name: Homelab block list
     id: 2
-  - enabled: true
-    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
-    name: AdGuard DNS filter
+    url: https://github.com/szinn/k8s-homelab/releases/download/adguard/hosts-adguard.blacklist
+    enabled: true
+  - name: AdGuard DNS filter
     id: 3
-  - enabled: true
-    url: https://blocklistproject.github.io/Lists/adguard/malware-ags.txt
-    name: BlockListProject - Malware List
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
+    enabled: true
+  - name: BlockListProject - Malware List
     id: 4
-  - enabled: true
-    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_24.txt
-    name: 1Hosts Lite
-    id: 5
-  - enabled: true
-    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_18.txt
-    name: phishing army
-    id: 6
-  - enabled: true
-    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_48.txt
-    name: hagezi multi pro
-    id: 7
-  - enabled: true
-    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_27.txt
-    name: Big OSID
-    id: 8
-  - enabled: true
+    url: https://blocklistproject.github.io/Lists/adguard/malware-ags.txt
+    enabled: true
+  - name: Local block list
     url: https://raw.githubusercontent.com/szinn/k8s-homelab/refs/heads/main/.mise/machines/files/adguard/local-blocklist-filter.txt
-    name: Local block list
     id: 9
+    enabled: true
 whitelist_filters: []
 user_rules: []
 dhcp:
