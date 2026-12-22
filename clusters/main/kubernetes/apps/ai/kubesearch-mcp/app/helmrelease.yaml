@@ -82,6 +82,10 @@ spec:
             port: *port
     route:
       mcp:
+        annotations:
+          gatus.home-operations.com/endpoint: |
+            url: "https://{{ .Release.Name }}.zinn.ca:8090/readyz"
+            conditions: ["[STATUS] == 200"]
         parentRefs:
           - name: envoy-internal
             namespace: network

@@ -96,6 +96,11 @@ spec:
             sectionName: https
       mcp:
         enabled: true
+        annotations:
+          gatus.home-operations.com/endpoint: |
+            # No token: 401 is the healthy answer
+            url: "https://{{ .Release.Name }}.zinn.ca:8090/mcp"
+            conditions: ["[STATUS] == 401"]
         parentRefs:
           - name: envoy-internal
             namespace: network

@@ -84,6 +84,11 @@ spec:
             port: &port 8000
     route:
       mcp:
+        annotations:
+          gatus.home-operations.com/endpoint: |
+            # No token: Envoy answers 401 itself, so this covers the route, not the pod
+            url: "https://{{ .Release.Name }}.zinn.ca:8090/mcp"
+            conditions: ["[STATUS] == 401"]
         parentRefs:
           - name: envoy-internal
             namespace: network
