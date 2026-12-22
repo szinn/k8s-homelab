@@ -35,6 +35,13 @@ run = [
   { task = "//artemis:adguard:update" },
 ]
 
+[tasks."adguard:config-all"]
+description = "Push the AdGuardHome config to every AdGuard machine, one host at a time"
+run = [
+  { task = "//apollo:adguard:config" },
+  { task = "//artemis:adguard:config" },
+]
+
 [tasks.status-all]
 description = "Show the status of every service on every machine"
 # Read-only, so hosts run in parallel; --continue-on-error so one failing host
