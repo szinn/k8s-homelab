@@ -310,7 +310,15 @@ data:
             - icon: github.png
               href: 'https://github.com/szinn/k8s-homelab'
 
+  # homepage exits if any default config file is missing, because it can't copy
+  # its own into the read-only /app/config. Keep the unused ones here, empty.
+  custom.css: ""
+
+  custom.js: ""
+
   docker.yaml: ""
+
+  proxmox.yaml: ""
 
   kubernetes.yaml: |
     mode: cluster
