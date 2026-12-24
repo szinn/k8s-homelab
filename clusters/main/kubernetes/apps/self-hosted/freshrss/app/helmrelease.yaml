@@ -54,7 +54,7 @@ spec:
           freshrss:
             image: &image
               repository: ghcr.io/freshrss/freshrss
-              tag: 1.31.0-alpine@sha256:2cf8cb46b968cd39f0690938c66c3bf6604404b5125904a35d439c68c006991e
+              tag: 1.31.1-alpine@sha256:9226e89686219663712bdb40d1b1ed8045a439eec08ddebfaf69bd2c13f07b55
             env: &env
               DOMAIN: freshrss.zinn.ca
               # The entrypoint cannot edit php.ini as non-root; add our settings
