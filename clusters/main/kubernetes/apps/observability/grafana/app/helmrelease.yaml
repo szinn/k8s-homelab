@@ -15,7 +15,7 @@ spec:
         operation: copy
       ref:
         # 5.26.0 restarts Grafana in a loop (grafana/grafana-operator#3058); wait for a later release
-        tag: 5.25.0
+        tag: 5.26.0
       url: oci://ghcr.io/grafana/helm-charts/grafana-operator
   values:
     # Network-policy capabilities (allow only; see cilium/netpols)
