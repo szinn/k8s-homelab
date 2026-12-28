@@ -11,12 +11,12 @@ machine:
     rbac: true
   token: op://Kubernetes/cluster-staging/MACHINE_TOKEN
 cluster:
-  ca:
-    crt: op://Kubernetes/cluster-staging/CLUSTER_CA_CRT
-  clusterName: staging
-  controlPlane:
-    endpoint: https://staging.zinn.tech:6443
   token: op://Kubernetes/cluster-staging/CLUSTER_TOKEN
+---
+apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: staging
+endpoint: https://staging.zinn.tech:6443
 ---
 apiVersion: v1alpha1
 kind: TimeSyncConfig
@@ -94,6 +94,10 @@ interval: 168h0m0s
 apiVersion: v1alpha1
 kind: FilesystemScrubConfig
 interval: 168h0m0s
+---
+apiVersion: v1alpha1
+kind: DiskSMARTConfig
+interval: 30m0s
 ---
 apiVersion: v1alpha1
 kind: SysctlConfig
@@ -174,3 +178,4 @@ serviceSubnets:
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
+readinessCheck: true # Requires anonymous /readyz (KubeAuthenticationConfig)

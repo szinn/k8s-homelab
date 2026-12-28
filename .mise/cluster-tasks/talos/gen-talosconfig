@@ -14,10 +14,14 @@ trap 'rm -rf "$work"' EXIT
 (
   cd "$work"
   op read "$item/MACHINE_CA_CRT" | base64 -d >ca.crt
-  op read "$item/MACHINE_CA_KEY" | base64 -d >ca.key
-  talosctl gen key --name admin
-  talosctl gen csr --key admin.key --ip 127.0.0.1
-  talosctl gen crt --ca ca --csr admin.csr --name admin --hours 87600
+  # openssl only knows the PKCS#8 header, not Talos's "ED25519 PRIVATE KEY".
+  op read "$item/MACHINE_CA_KEY" | base64 -d | sed 's/ ED25519 PRIVATE KEY/ PRIVATE KEY/' >ca.key
+  # talosctl 1.15 dropped gen key/csr/crt, and its other ways to issue an admin
+  # certificate need a running cluster or can't set the lifetime. O= is the Talos role.
+  openssl genpkey -algorithm ed25519 -out admin.key
+  openssl req -new -key admin.key -subj "/O=os:admin" -out admin.csr
+  printf '%s\n' "keyUsage=critical,digitalSignature" "extendedKeyUsage=clientAuth" >admin.ext
+  openssl x509 -req -in admin.csr -CA ca.crt -CAkey ca.key -days 3650 -extfile admin.ext -out admin.crt
 )
 op item edit --vault Kubernetes "$CLUSTER_SECRETS" \
   "ADMIN_CRT[text]=$(base64 <"$work/admin.crt" | tr -d '\n')" \

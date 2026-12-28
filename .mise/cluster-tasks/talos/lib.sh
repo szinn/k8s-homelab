@@ -59,6 +59,14 @@ node_role() {
 
 template() { minijinja-cli "$1" | op inject; }
 
+# template, for machine configs. 1Password holds PEM values base64-encoded, which
+# the v1alpha1 document wants; every other document (those with a kind) wants raw
+# PEM, so decode them there. LS0tLS1CRUdJTi is "-----BEGIN" in base64.
+template_config() {
+  template "$1" | yq '(select(.kind != null) | .. | select(tag == "!!str") |
+    select(test("^LS0tLS1CRUdJTi"))) |= @base64d'
+}
+
 # cluster.yaml.j2, patched with the role's file and then the node's file. Each goes
 # through minijinja (env as ENV.*) and `op inject` (op:// secrets). The node file
 # pins the installer image by the schematic ID the image factory derives from
@@ -69,9 +77,9 @@ render_config() {
   SCHEMATIC="$(template "$TALOS_DIR/schematic.yaml" |
     curl -fsS -X POST --data-binary @- https://factory.talos.dev/schematics | jq -r .id)"
   export SCHEMATIC
-  talosctl machineconfig patch <(template "$TALOS_DIR/cluster.yaml.j2") \
-    -p @<(template "$TALOS_DIR/$role.yaml.j2") \
-    -p @<(template "$TALOS_DIR/nodes/$role/$node.yaml.j2")
+  talosctl machineconfig patch <(template_config "$TALOS_DIR/cluster.yaml.j2") \
+    -p @<(template_config "$TALOS_DIR/$role.yaml.j2") \
+    -p @<(template_config "$TALOS_DIR/nodes/$role/$node.yaml.j2")
 }
 
 # --- Worker storage disks (talos:wipe-disks, talos:verify-disks) ---
