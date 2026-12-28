@@ -52,7 +52,7 @@ spec:
           mailkeep:
             image:
               repository: ghcr.io/szinn/mailkeep
-              tag: v0.1.15@sha256:c0451e4326b9cfb82f9e7c9d81287f1d9c1b0ac7943cce536022e9f0916d1dc3
+              tag: v0.1.16@sha256:d086341ebc60ea842ecac5f4f42b16f9c3ebd47181bbfe6ec7d675af26ecb6ce
             env:
               MAILKEEP__METADATA_PATH: /data
               MAILKEEP__STORAGE_PATH: /storage
