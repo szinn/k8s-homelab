@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 # Run mise with the staging cluster environment from clusters/staging/mise.toml,
 # e.g. `staging run <task>` or `staging tasks ls`. With no arguments, list the tasks.
+# `staging kubectl ...` and `staging talosctl ...` run those tools with the cluster's own
+# kubeconfig/talosconfig, from the current directory.
 set -euo pipefail
 
 dir="${REPO_ROOT:?not set; run via mise}/clusters/staging"
 (($#)) || set -- tasks ls
+case "$1" in
+  kubectl | talosctl | k9s)
+    # -C changes directory, so go back for relative paths such as -f file.yaml.
+    exec mise -C "$dir" exec -- bash -c 'cd "$1" && shift && exec "$@"' _ "$PWD" "$@"
+    ;;
+esac
 exec mise -C "$dir" "$@"
