@@ -10,12 +10,12 @@ machine:
     rbac: true
   token: op://Kubernetes/cluster-main/MACHINE_TOKEN
 cluster:
-  ca:
-    crt: op://Kubernetes/cluster-main/CLUSTER_CA_CRT
-  clusterName: main
-  controlPlane:
-    endpoint: https://main.zinn.tech:6443
   token: op://Kubernetes/cluster-main/CLUSTER_TOKEN
+---
+apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: main
+endpoint: https://main.zinn.tech:6443
 ---
 apiVersion: v1alpha1
 kind: WatchdogTimerConfig
@@ -98,6 +98,10 @@ interval: 168h0m0s
 apiVersion: v1alpha1
 kind: FilesystemScrubConfig
 interval: 168h0m0s
+---
+apiVersion: v1alpha1
+kind: DiskSMARTConfig
+interval: 30m0s
 ---
 apiVersion: v1alpha1
 kind: SysctlConfig
@@ -187,3 +191,4 @@ serviceSubnets:
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
+readinessCheck: true # Requires anonymous /readyz (KubeAuthenticationConfig)

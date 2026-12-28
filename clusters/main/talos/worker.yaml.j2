@@ -3,3 +3,12 @@
 version: v1alpha1
 machine:
   type: worker
+  features:
+    trustdCheckExtKeyUsage: true # Requires every control plane on Talos 1.15+
+---
+# Workers only trust the Kubernetes CA; its key stays on the control planes.
+# Raw PEM: render_config in .mise/cluster-tasks/talos/lib.sh decodes the base64 value.
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+acceptedCAs:
+  - op://Kubernetes/cluster-main/CLUSTER_CA_CRT

@@ -7,24 +7,39 @@ machine:
   ca:
     crt: op://Kubernetes/cluster-main/MACHINE_CA_CRT
     key: op://Kubernetes/cluster-main/MACHINE_CA_KEY
-cluster:
-  # The full pair: a patch replaces ca as a whole, so key alone would empty crt.
-  ca:
-    crt: op://Kubernetes/cluster-main/CLUSTER_CA_CRT
-    key: op://Kubernetes/cluster-main/CLUSTER_CA_KEY
-  aggregatorCA:
-    crt: op://Kubernetes/cluster-main/CLUSTER_AGGREGATORCA_CRT
-    key: op://Kubernetes/cluster-main/CLUSTER_AGGREGATORCA_KEY
-  etcd:
-    advertisedSubnets:
-      - 10.11.0.0/16
-    ca:
-      crt: op://Kubernetes/cluster-main/CLUSTER_ETCD_CA_CRT
-      key: op://Kubernetes/cluster-main/CLUSTER_ETCD_CA_KEY
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
-  serviceAccount:
-    key: op://Kubernetes/cluster-main/CLUSTER_SERVICEACCOUNT_KEY
+# The documents below want raw PEM, but 1Password holds base64 (the v1alpha1 form):
+# render_config in .mise/cluster-tasks/talos/lib.sh decodes it.
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+issuingCA:
+  cert: op://Kubernetes/cluster-main/CLUSTER_CA_CRT
+  key: op://Kubernetes/cluster-main/CLUSTER_CA_KEY
+---
+apiVersion: v1alpha1
+kind: KubeAggregatorCAConfig
+issuingCA:
+  cert: op://Kubernetes/cluster-main/CLUSTER_AGGREGATORCA_CRT
+  key: op://Kubernetes/cluster-main/CLUSTER_AGGREGATORCA_KEY
+---
+apiVersion: v1alpha1
+kind: KubeServiceAccountConfig
+issuer:
+  privateKey: op://Kubernetes/cluster-main/CLUSTER_SERVICEACCOUNT_KEY
+  issuerURL: https://main.zinn.tech:6443
+---
+apiVersion: v1alpha1
+kind: EtcdCAConfig
+issuingCA:
+  cert: op://Kubernetes/cluster-main/CLUSTER_ETCD_CA_CRT
+  key: op://Kubernetes/cluster-main/CLUSTER_ETCD_CA_KEY
+---
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets:
+  - 10.11.0.0/16
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
