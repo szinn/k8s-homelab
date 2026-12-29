@@ -1,0 +1,7 @@
+# Prometheus node exporter (Debian package), included by the Debian hosts
+# ([task_config] includes = ["../tasks/node-exporter.toml"]). Runs with the including
+# host's env: MACHINE_HOST, MACHINE_USER. Scraped by main's node-exporter-scrape ScrapeConfig.
+
+["node-exporter:install"]
+description = "Install the Prometheus node exporter"
+run = '''ssh "$MACHINE_USER@$MACHINE_HOST" 'set -e; apt-get update; apt-get install -y prometheus-node-exporter; systemctl disable nvmf-autoconnect smartmontools; systemctl reset-failed' '''
