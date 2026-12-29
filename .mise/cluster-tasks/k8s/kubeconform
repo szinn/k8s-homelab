@@ -10,18 +10,30 @@ set -o pipefail
 KUBERNETES_DIR=$(realpath "${KUBERNETES_DIR}")
 REPO_ROOT=$(realpath "${REPO_ROOT}")
 
+# Schemas are cached for this run only, so they are never stale.
+schema_cache=$(mktemp -d)
+trap 'rm -rf "${schema_cache}"' EXIT
+
 kustomize_args=("--load-restrictor=LoadRestrictionsNone")
 kustomize_config="kustomization.yaml"
 flux_config="install.yaml"
+# CRDs try the CRD schema host first: "default" is raw.githubusercontent.com, which has no
+# CRDs, and any error from it other than a 404 (e.g. rate limiting) fails the run.
+# Built-in groups get a "builtin/" path that 404s there, so they use the "default" schemas,
+# which are stricter (they reject unknown top-level fields).
+builtin_groups='"apps" "autoscaling" "batch" "policy" "admissionregistration.k8s.io" "apiextensions.k8s.io" "apiregistration.k8s.io" "coordination.k8s.io" "networking.k8s.io" "rbac.authorization.k8s.io" "resource.k8s.io" "scheduling.k8s.io" "storage.k8s.io"'
+crd_schemas="https://k8s-schemas.home-operations.com/{{if eq .Group ${builtin_groups}}}builtin/{{end}}{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
 kubeconform_args=(
+    "-cache"
+    "${schema_cache}"
     "-strict"
     "-ignore-missing-schemas"
     "-skip"
     "Secret,ReplicationSource,ReplicationDestination"
     "-schema-location"
-    "default"
+    "${crd_schemas}"
     "-schema-location"
-    "https://k8s-schemas.home-operations.com/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
+    "default"
     "-verbose"
 )
 
