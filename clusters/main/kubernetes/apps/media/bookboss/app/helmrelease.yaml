@@ -48,7 +48,7 @@ spec:
               BOOKBOSS__IMPORT__POLL_INTERVAL_SECS: 60
               BOOKBOSS__IMPORT__WORKER_POLL_INTERVAL_SECS: 5
               TZ: "America/Toronto"
-              RUST_LOG: "INFO,bb_perf=DEBUG"
+              RUST_LOG: "INFO"
             envFrom:
               - secretRef:
                   name: bookboss-secret
