@@ -15,7 +15,7 @@ ISSUEBOSS_MCP_PORT = "8090"
 [tools]
 "npm:prettier" = "3.10.3"
 "aqua:helm/helm" = "4.3.2"
-"aqua:helmfile/helmfile" = "1.9.0"
+"aqua:helmfile/helmfile" = "1.10.0"
 kubeconform = "0.8.0"
 cilium-cli = "0.20.3"
 cilium-hubble = "1.20.6"
