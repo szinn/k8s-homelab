@@ -4,4 +4,4 @@
 
 ["node-exporter:install"]
 description = "Install the Prometheus node exporter"
-run = '''ssh "$MACHINE_USER@$MACHINE_HOST" 'set -e; apt-get update; apt-get install -y prometheus-node-exporter; systemctl disable nvmf-autoconnect smartmontools; systemctl reset-failed' '''
+run = '''ssh "$MACHINE_USER@$MACHINE_HOST" 'set -e; apt-get update; apt-get install -y prometheus-node-exporter; systemctl disable nvmf-autoconnect openipmi smartmontools; systemctl reset-failed' '''
