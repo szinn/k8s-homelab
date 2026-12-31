@@ -40,7 +40,7 @@ jobs:
           token: "${{ steps.app-token.outputs.token }}"
 
       - name: Setup Homebrew
-        uses: Homebrew/actions/setup-homebrew@ef0ccf4226288a267744fd91840750a0242756ea # main
+        uses: Homebrew/actions/setup-homebrew@7cd5f286fe2cc98357930c0e4d294b1e0239d472 # main
 
       - name: Setup Workflow Tools
         shell: bash
