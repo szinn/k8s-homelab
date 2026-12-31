@@ -17,6 +17,15 @@ spec:
   enableDefaultDeny:
     egress: false
     ingress: false
+  ingress:
+    # "Host unreachable" replies from the router when an IoT device is offline.
+    # Without this they are dropped and fire CiliumPolicyDrops.
+    - fromCIDR:
+        - 10.11.0.1/32
+      icmps:
+        - fields:
+            - family: IPv4
+              type: 3
   egress:
     # IoT VLAN: Sonos :1400, prusa :80, Kasa :9999, Hue, HomeKit,
     # Android TV :6466, printer :631, Cast, UniFi Protect on 192.168.1.1, and
