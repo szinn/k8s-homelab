@@ -34,7 +34,7 @@ spec:
           unifi-mcp:
             image:
               repository: ghcr.io/sirkirby/unifi-network-mcp
-              tag: 0.64.3@sha256:e9c9bd17dce5652c9e78cf6ea80313efb8ad2905b910522d835f7302e4a3a02c
+              tag: 0.65.0@sha256:fa16cf255d01bf158f8e14dd772c12701761627161ce89f528f432179acb428e
             env:
               TZ: America/Toronto
               UNIFI_HOST: 10.0.0.1
