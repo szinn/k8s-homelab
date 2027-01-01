@@ -73,6 +73,12 @@
       groupName: "mise tool {{depName}}",
     },
     {
+      description: "mise conda: tools come from conda-forge, but Renovate looks them up without a channel and gets a 404",
+      matchManagers: ["mise"],
+      matchDatasources: ["conda"],
+      registryUrls: ["https://api.anaconda.org/package/conda-forge"],
+    },
+    {
       description: "Flate mise tool and github actions",
       matchPackageNames: ["github:home-operations/flate", "home-operations/flate"],
       groupName: "Flate",
