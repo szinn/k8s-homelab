@@ -159,8 +159,8 @@ the `repo-jeeves` bot, which updates its earlier review comment if there is one:
 bash .claude/skills/reviewing-pull-requests/scripts/post-review.sh <n> <file>
 ```
 
-It reads the app's key from 1Password with `op`, which may prompt the user to unlock. If it
-fails, report the error and show the comment in the reply. Never fall back to
+It needs `GITHUB_BOT_APP_CLIENT_ID` and `GITHUB_BOT_APP_PRIVATE_KEY`, which mise loads from
+`.mise/env.sops.json`. Never print them. If it fails, report the error and show the comment in the reply. Never fall back to
 `gh pr comment`, which posts as the user.
 
 Never approve, merge, close, label or push to the PR as part of a review. Finish by

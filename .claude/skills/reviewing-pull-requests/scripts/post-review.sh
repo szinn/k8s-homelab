@@ -2,6 +2,7 @@
 # Post a review comment on a pull request as the repo-jeeves GitHub App.
 # Updates the bot's earlier review comment if there is one.
 # Usage: post-review.sh [--dry-run] <pr-number> <body-file>
+# Needs GITHUB_BOT_APP_CLIENT_ID and GITHUB_BOT_APP_PRIVATE_KEY, which mise loads from .mise/env.sops.json.
 set -euo pipefail
 
 usage="usage: post-review.sh [--dry-run] <pr-number> <body-file>"
@@ -18,7 +19,6 @@ name="k8s-homelab"
 repo="${owner}/${name}"
 bot="repo-jeeves[bot]"
 marker="<!-- claude-pr-review -->"
-item="op://Kubernetes/github-jeeves"
 
 [[ "${pr}" =~ ^[0-9]+$ ]] || { echo "not a PR number: ${pr}" >&2; exit 1; }
 grep -qF -- "${marker}" "${body}" || { echo "${body} does not contain ${marker}" >&2; exit 1; }
@@ -33,8 +33,9 @@ app_api() {
     <<<"header = \"Authorization: Bearer ${jwt}\""
 }
 
-client_id="$(op read "${item}/GITHUB_APP_CLIENT_ID")"
-private_key="$(op read "${item}/GITHUB_APP_PRIVATE_KEY")"
+client_id="${GITHUB_BOT_APP_CLIENT_ID:?not set, see .mise/env.sops.json}"
+private_key="${GITHUB_BOT_APP_PRIVATE_KEY:?not set, see .mise/env.sops.json}"
+private_key="${private_key//\\n/$'\n'}" # the line breaks may be stored as a literal \n
 
 now="$(date +%s)"
 claims="$(jq -cn --arg iss "${client_id}" --argjson now "${now}" '{iat: ($now - 60), exp: ($now + 300), iss: $iss}')"
