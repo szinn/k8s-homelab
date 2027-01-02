@@ -7,6 +7,8 @@ metadata:
 spec:
   name: BookBoss (dev)
   clientID: bookboss-dev
+  logo:
+    logoUrl: https://cdn.jsdelivr.net/gh/szinn/BookBoss@main/assets-source/apple-touch-icon.png
   # Local development on odin
   callbackUrls:
     - http://odin:8080/auth/oidc/callback

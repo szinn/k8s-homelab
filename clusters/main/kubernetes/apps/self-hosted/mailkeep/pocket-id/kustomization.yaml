@@ -4,3 +4,13 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 # Client and groups come from components/pocket-id-client (see install.yaml)
 resources: []
+patches:
+  # Not in dashboard-icons, the operator's default logo source. Target by kind:
+  # the name is still ${APP} here.
+  - target:
+      kind: PocketIDOIDCClient
+    patch: |-
+      - op: add
+        path: /spec/logo
+        value:
+          logoUrl: https://cdn.jsdelivr.net/gh/szinn/MailKeep@main/assets-source/apple-touch-icon.png
