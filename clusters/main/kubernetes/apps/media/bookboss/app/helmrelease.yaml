@@ -40,7 +40,7 @@ spec:
           bookboss:
             image:
               repository: ghcr.io/szinn/bookboss
-              tag: v0.8.45@sha256:ee78a83dc6d4b32a0c41391811a1da9ab232d7a07a7830edd3aa1be93c1deb32
+              tag: v0.8.46@sha256:4d40c32b1277a7657c8080850971d3d9ee7cf044c42fc3526943e3cb5c001023
             env:
               BOOKBOSS__FRONTEND__BASE_URL: "https://bookboss.zinn.ca"
               BOOKBOSS__LIBRARY__LIBRARY_PATH: "/library/books"
