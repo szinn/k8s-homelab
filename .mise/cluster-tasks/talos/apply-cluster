@@ -5,6 +5,10 @@
 #USAGE   choices "auto" "no-reboot" "reboot" "staged" "try"
 #USAGE }
 #USAGE flag "--dry-run" help="Show what would change without applying"
+# After each control plane, waits for etcd to be healthy on all of them (up to
+# TALOS_ETCD_WAIT seconds, default 900) and stops if it isn't: a config change can
+# restart etcd or reboot the node, and two at once would lose quorum. Skipped when
+# nothing restarts (--dry-run, --mode staged) or there's no etcd yet (--insecure).
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
@@ -13,8 +17,26 @@ args=(--mode "${usage_mode:-auto}")
 [[ "${usage_insecure:-false}" == "true" ]] && args+=(--insecure)
 [[ "${usage_dry_run:-false}" == "true" ]] && args+=(--dry-run)
 
-while read -r node; do
-  config="$(render_config "$node")"
+wait=true
+[[ "${usage_insecure:-false}" == "true" || "${usage_dry_run:-false}" == "true" ||
+  "${usage_mode:-auto}" == "staged" ]] && wait=false
+
+apply() {
+  local node="$1" config
+  config="$(render_config "$node")" || return 1 # set -e is off in an || caller
   echo "$node: applying config (${args[*]})"
-  tctl -n "$node" apply-config "${args[@]}" -f /dev/stdin <<<"$config"
-done < <(all_nodes)
+  tctl -n "$node" apply-config "${args[@]}" -f /dev/stdin <<<"$config" 2>&1
+}
+
+while read -r node <&3; do
+  if [[ "$wait" == "false" || "$(node_role "$node")" != "controlplane" ]]; then
+    apply "$node"
+    continue
+  fi
+  old_boot="$(boot_id "$node")" || { echo "$node: can't read its boot ID" >&2; exit 1; }
+  out="$(apply "$node")" || { echo "$out" >&2; exit 1; }
+  echo "$out"
+  # Talos says "with a reboot" or "without a reboot".
+  [[ "$out" == *"with a reboot"* ]] || old_boot=""
+  wait_etcd "$node" "${TALOS_ETCD_WAIT:-900}" "$old_boot"
+done 3< <(all_nodes)

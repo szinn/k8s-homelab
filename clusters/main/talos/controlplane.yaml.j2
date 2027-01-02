@@ -39,6 +39,8 @@ kind: EtcdMemberConfig
 advertisedSubnets:
   - 10.11.0.0/16
 extraArgs:
+  # Defragment when etcd starts, if that frees at least this much.
+  bootstrap-defrag-threshold-megabytes: "100"
   listen-metrics-urls: http://0.0.0.0:2381
 ---
 apiVersion: v1alpha1

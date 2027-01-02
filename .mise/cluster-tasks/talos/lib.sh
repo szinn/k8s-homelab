@@ -39,6 +39,44 @@ wait_maintenance() {
   echo "$node: in maintenance mode"
 }
 
+# True if every control plane's etcd member answers, is a voting member, agrees on
+# the leader and reports no errors. `etcd status` rows have 14 fields, plus any errors.
+etcd_healthy() {
+  local nodes out
+  nodes="$(controlplane_nodes | paste -sd, -)"
+  out="$(tctl -n "$nodes" etcd status 2>/dev/null)" || return 1
+  awk -v want="$(controlplane_nodes | wc -l)" '
+    NR == 1 { next }
+    NF != 14 || $12 != "false" || $8 ~ /^0+$/ || (leader != "" && $8 != leader) { bad = 1 }
+    { leader = $8; n++ }
+    END { exit (bad || n != want) }' <<<"$out"
+}
+
+boot_id() { tctl -n "$1" read /proc/sys/kernel/random/boot_id 2>/dev/null; }
+
+# Wait up to <timeout> seconds for etcd to stay healthy for 30s: Talos restarts
+# etcd shortly after a config is applied, so one good answer may be the old process.
+# With <old boot id>, the node must have rebooted first.
+wait_etcd() {
+  local node="$1" timeout="$2" old_boot="${3:-}" deadline ok=0 boot
+  deadline=$((SECONDS + timeout))
+  echo "$node: waiting up to ${timeout}s for etcd to be healthy on every control plane"
+  while ((ok < 6)); do
+    if ((SECONDS >= deadline)); then
+      echo "$node: etcd isn't healthy after ${timeout}s; check: talosctl --context $CLUSTER -n $(controlplane_nodes | paste -sd, -) etcd status" >&2
+      return 1
+    fi
+    sleep 5
+    if [[ -n "$old_boot" ]]; then
+      boot="$(boot_id "$node")" || boot=""
+      [[ -z "$boot" || "$boot" == "$old_boot" ]] && continue
+      old_boot=""
+    fi
+    if etcd_healthy; then ok=$((ok + 1)); else ok=0; fi
+  done
+  echo "$node: etcd healthy"
+}
+
 first_controlplane() {
   local f
   for f in "$TALOS_DIR"/nodes/controlplane/*.yaml.j2; do
