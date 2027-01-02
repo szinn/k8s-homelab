@@ -152,11 +152,16 @@ that git does not already show.
 Being asked to review a PR is approval to post one comment. If the request says
 dry run, or not to post, show the comment in the reply instead.
 
-Before posting, re-read `headRefOid`; if it moved, review the new commits first. Then:
+Before posting, re-read `headRefOid`; if it moved, review the new commits first. Then post as
+the `repo-jeeves` bot, which updates its earlier review comment if there is one:
 
-- No earlier review: `gh pr comment <n> --body-file <file>`
-- An earlier comment by the same account contains `<!-- claude-pr-review -->`: update that one with
-  `gh api -X PATCH repos/szinn/k8s-homelab/issues/comments/<id> -F body=@<file>`
+```sh
+bash .claude/skills/reviewing-pull-requests/scripts/post-review.sh <n> <file>
+```
+
+It reads the app's key from 1Password with `op`, which may prompt the user to unlock. If it
+fails, report the error and show the comment in the reply. Never fall back to
+`gh pr comment`, which posts as the user.
 
 Never approve, merge, close, label or push to the PR as part of a review. Finish by
 giving the verdict, any findings and the comment link.
