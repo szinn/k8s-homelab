@@ -34,7 +34,7 @@ spec:
           unifi-protect-mcp:
             image:
               repository: ghcr.io/sirkirby/unifi-protect-mcp
-              tag: 0.27.0@sha256:0fae3c8f29b6e118ca7eee8c1f868a4b4c4ebd8e026bca1c9cfc627c88052e32
+              tag: 0.27.2@sha256:927275c545baabf7923a3ded3744b04b1a137d14dcd07926beb4f9fd3cbdf196
             env:
               TZ: America/Toronto
               HOME: /tmp # uiprotect keeps its config and cache under $HOME
