@@ -14,7 +14,7 @@ spec:
         mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
         operation: copy
       ref:
-        tag: 6.0.1
+        tag: 6.0.2
       url: oci://ghcr.io/prometheus-community/charts/prometheus-node-exporter
   values:
     fullnameOverride: node-exporter
